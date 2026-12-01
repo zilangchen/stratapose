@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>StrataPose · Mobile preview</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-content: start center; background: #e9eff4; color: #172d42; font: 15px/1.4 system-ui,sans-serif; }
+    header { width: min(390px, 100vw); padding: 10px 2px; display: flex; justify-content: space-between; align-items: baseline; }
+    a { color: #234ca9; }
+    iframe { display: block; width: min(390px, 100vw); height: min(844px, calc(100vh - 44px)); border: 0; outline: 1px solid #bdcbd8; background: white; }
+    @media(max-width: 420px) { header { padding-inline: 8px; } }
+  </style>
+</head>
+<body>
+  <header><strong>Mobile preview</strong><a href="index.html">Full viewport</a></header>
+  <iframe title="Interactive mobile website"></iframe>
+  <noscript><style>iframe { display: none; }</style><p><a href="index.html">Open the project website</a></p></noscript>
+  <script>
+    const frame = document.querySelector("iframe");
+    const fullViewport = document.querySelector("header a");
+    function showSection() {
+      const section = /^#[a-z-]+$/.test(location.hash) ? location.hash : "";
+      fullViewport.href = "index.html" + section;
+      frame.src = fullViewport.href;
+    }
+    fullViewport.addEventListener("click", () => {
+      const active = frame.contentDocument?.querySelector(".chapters-inner a[aria-current]");
+      if (active) fullViewport.hash = active.hash;
+    });
+    showSection();
+    window.addEventListener("hashchange", showSection);
+  </script>
+</body>
+</html>

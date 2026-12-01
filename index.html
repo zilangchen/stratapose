@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f8fa">
+  <meta name="description" content="Follow a Franka Panda from a wrist-camera tag to a block placement. Explore two Robot 4 releases, replay a six-layer Gazebo trial, and reproduce the counts.">
+  <title>StrataPose · Wrist-camera guidance for block stacking</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="project.css">
+  <script defer src="assets/replay-data.js"></script>
+  <script defer src="assets/gazebo/blue-run.js"></script>
+  <script defer src="site.js"></script>
+  <script defer src="project.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to project</a>
+  <header class="masthead">
+    <div class="mast-inner">
+      <a class="affiliation" href="https://www.engineering.upenn.edu/" aria-label="Penn Engineering">
+        <img src="assets/penn-engineering.png" alt="Penn Engineering" width="380" height="130">
+      </a>
+      <span class="course">MEAM 5200</span>
+      <div class="byline"><strong>Team 5</strong><span>Fall 2026</span></div>
+    </div>
+  </header>
+
+  <div class="page-grid">
+    <nav class="chapters" aria-label="Page sections">
+      <div class="mobile-chapters" hidden>
+        <label for="chapter-select">On this page</label>
+        <select id="chapter-select" aria-label="Jump to a section"></select>
+      </div>
+      <div class="chapters-inner">
+        <a href="#overview" aria-current="location">Overview</a>
+        <a href="#method">How it works</a>
+        <a href="#hardware">Robot 4 results</a>
+        <a href="#release">Release replay</a>
+        <a href="#gazebo">Gazebo results</a>
+        <a href="#film">Project film</a>
+        <a href="#journal">Build journal</a>
+        <a href="#reproduce">Reproduce</a>
+      </div>
+    </nav>
+
+    <main id="main">
+      <section id="overview" class="hero" aria-labelledby="project-title">
+        <div class="hero-copy">
+          <h1 id="project-title">StrataPose</h1>
+          <p class="subtitle">Wrist-camera guidance for block stacking with a Franka Panda.</p>
+          <div class="hero-links">
+            <a class="primary" href="#release">Explore the release <span class="down-arrow" aria-hidden="true"></span></a>
+            <a class="text-link" href="#film">Watch the project film</a>
+          </div>
+        </div>
+        <figure class="hero-film">
+          <div class="film-frame" id="film-frame">
+            <video id="hero-film" width="1280" height="960" controls muted playsinline preload="metadata" poster="assets/hero.jpg" aria-label="Robot 4 picking up and releasing two blocks at the blue station">
+              <source src="assets/hero.mp4" type="video/mp4">
+            </video>
+            <div class="film-controls" id="film-controls" hidden>
+              <button class="film-play" id="film-play" type="button" aria-label="Play opening film"><span class="play-icon" aria-hidden="true"></span><span id="film-action">Play film</span></button>
+              <label class="sr-only" for="film-range">Opening film position</label>
+              <input id="film-range" type="range" min="0" max="14.2" step="0.01" value="0">
+              <span class="film-time" id="film-time">0:00 / 0:14</span>
+              <button class="expand" id="film-expand" type="button" aria-label="Full screen for opening film"><span aria-hidden="true">⛶</span></button>
+            </div>
+          </div>
+          <figcaption><strong>Robot 4 in the lab</strong><span>Two blocks finish side by side on the blue platform. Edited footage, 14.2 s.</span></figcaption>
+        </figure>
+      </section>
+
+      <section id="method" class="chapter" aria-labelledby="method-heading">
+        <div class="chapter-intro">
+          <h2 id="method-heading">How the arm picks and places</h2>
+          <p>The camera moves with the hand. Follow what the robot sees, where it aims, and how it decides when to let go.</p>
+        </div>
+        <div class="method-shell">
+          <div id="method-menu" class="method-menu" hidden></div>
+          <div class="method-panels">
+            <article id="step-goal" class="method-panel" data-step="Find the goal">
+              <figure><img src="assets/method/goal-saved.webp" width="640" height="480" alt="Wrist-camera view used to align the blue goal platform" loading="lazy"><figcaption>Robot 4 during platform calibration on November 30.</figcaption></figure>
+              <div class="view-switch" role="group" aria-label="Compare platform alignment" hidden>
+                <button type="button" data-image="goal-nominal" data-alt="Wrist-camera view looking near the edge of the blue platform at the nominal goal" data-caption="Nominal aim point before the team aligned the wrist with the platform.">Nominal goal</button>
+                <button type="button" data-image="goal-saved" data-alt="Wrist-camera view used to align the blue goal platform" data-caption="Robot 4 during platform calibration on November 30." aria-pressed="true">Saved goal</button>
+              </div>
+              <div class="step-copy"><h3>Give the arm a landing point</h3><p>During practice, the team jogged the wrist until the guide lined up with the blue platform. Saving that point moved the planned goal 120 mm in base X and 100 mm in Y, a 156 mm shift from the nominal center. Later runs loaded the saved coordinates.</p></div>
+            </article>
+            <article id="step-choose" class="method-panel" data-step="Choose a block">
+              <figure><img src="assets/method/cube-wide.webp" width="640" height="480" alt="Wide wrist-camera view of a tagged cube on the supply platform" loading="lazy"><figcaption>Robot 4 at 14:17. Tag 22 identifies a face of the selected cube.</figcaption></figure>
+              <div class="step-copy"><h3>Find room for both fingers</h3><p>AprilTags identify block faces. With the wrist still, the controller combines the tag pose, the camera mount and the arm’s joint positions to locate the block relative to the robot base. It chooses a reachable approach with clearance for both fingers.</p></div>
+            </article>
+            <article id="step-refine" class="method-panel" data-step="Refine the grasp">
+              <figure><img src="assets/method/cube-hover.webp" width="640" height="480" alt="Closer wrist-camera view of a second tagged face on the selected cube" loading="lazy"><figcaption>Robot 4 at 14:17. Tag 23 shows another face of the same cube.</figcaption></figure>
+              <div class="view-switch" role="group" aria-label="Compare wrist views of the selected cube" hidden>
+                <button type="button" data-image="cube-wide" data-alt="Wide wrist view with tag 22 on the upper-right cube" data-caption="At 14:17, tag 22 is visible on the upper-right cube in the wide view.">Wide view · tag 22</button>
+                <button type="button" data-image="cube-hover" data-alt="Close wrist view with tag 23 on the lower-right face of the selected cube" data-caption="Robot 4 at 14:17. Tag 23 shows another face of the same cube." aria-pressed="true">Close view · tag 23</button>
+              </div>
+              <div class="step-copy"><h3>Look again above the cube</h3><p>In the 14:17 run, a close view shifted this cube’s grasp target by 7.3 mm after the camera-mount estimate had been updated. In the later 14:32 run, both close views missed their target and the arm used the earlier wide-view estimates.</p></div>
+            </article>
+            <article id="step-lift" class="method-panel" data-step="Grip and lift">
+              <figure><img src="assets/method/first-lift.webp" width="1024" height="768" alt="The Franka Panda lifting the first cube clear of its support" loading="lazy"><figcaption>Side camera, first lift in the 14:32 Robot 4 run.</figcaption></figure>
+              <div class="step-copy"><h3>Check what came up with the hand</h3><p>The arm lowers with contact monitoring, closes its fingers, then lifts. The controller accepted the first hold from finger spacing. Its post-lift check recorded no identifying wrist frames. The side camera shows the cube clear of its original support.</p></div>
+            </article>
+            <article id="step-place" class="method-panel" data-step="Place and verify">
+              <figure><img src="assets/method/center-return.webp" width="1024" height="768" alt="Robot 4 lifting the first cube back up from the goal platform, still between its fingers" loading="lazy"><figcaption>Side camera, first cube coming back up from the saved center.</figcaption></figure>
+              <div class="step-copy"><h3>Test for support before opening</h3><p>The arm lowers at the goal and checks for support. At the center, the first cube went down twice and came back up in the fingers. A flat-placement routine then allowed opening at the side. Finger spacing records the release, and the camera shows where the cube stayed after withdrawal.</p></div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="hardware" class="chapter hardware" aria-labelledby="hardware-heading">
+        <div class="chapter-intro">
+          <h2 id="hardware-heading">Robot 4 in the lab</h2>
+          <p>Blue station, November 30 at 14:32. With the turntable disabled, the Panda lifted two cubes from the supply platform. After the hand withdrew, both were visible side by side on the goal.</p>
+        </div>
+        <div class="hardware-layout">
+          <figure class="result-figure">
+            <img src="assets/method/goal-outcome.webp" width="1024" height="768" alt="Two tagged cubes resting next to each other on the blue platform after the hand withdrew" loading="lazy">
+            <figcaption>Final arrangement in the side-camera recording. Robot 4, revision <code>1117cf5</code>.</figcaption>
+          </figure>
+          <div class="hardware-timing">
+            <h3>Two releases, one inside the time limit</h3>
+            <ol class="hardware-clock">
+              <li><time>138.21 s</time><span>First cube released</span></li>
+              <li class="cutoff"><time>180 s</time><span>Qualifying cutoff</span></li>
+              <li><time>291.89 s</time><span>Second cube released</span></li>
+            </ol>
+            <p>The clock starts at Enter. Each release time is when calibrated finger spacing passed the controller’s opening threshold. The physical arrangement comes from the video.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="release" class="release-section" aria-labelledby="release-heading">
+        <div class="section-intro">
+          <div>
+            <h2 id="release-heading">The first release</h2>
+            <p>Drag through the first block’s release, or jump to a recorded event. Both cameras follow the same attempt.</p>
+          </div>
+          <div class="delay"><strong>23.93 <span>s</span></strong><span>From the open request to a 2 mm increase in finger spacing</span></div>
+        </div>
+
+        <div class="instrument" id="instrument">
+          <div class="transport">
+            <button class="transport-play" id="replay-play" type="button" aria-label="Play release replay"><span class="play-icon" aria-hidden="true"></span></button>
+            <div class="clock"><span>Trial clock</span><output id="clock" for="replay-range">114.08 s</output></div>
+            <div class="mobile-width"><span>Finger spacing</span><output id="mobile-width" for="replay-range">35.3 mm</output></div>
+            <div class="scrubber">
+              <label class="sr-only" for="replay-range">Release replay time in seconds after the trial started</label>
+              <input id="replay-range" type="range" step="any" aria-describedby="keyboard-help">
+              <div class="scrub-ends" aria-hidden="true"><span id="range-start"></span><span id="range-end"></span></div>
+            </div>
+          </div>
+          <p class="sr-only" id="keyboard-help">Use the arrow keys for a tenth of a second. Hold Shift for one second.</p>
+          <p id="replay-warning" class="warning" role="status" hidden></p>
+          <div class="replay-layout">
+            <div class="camera-pair">
+              <figure class="camera side">
+                <figcaption><strong>Side camera</strong><span>Motion-aligned, ±1 s</span></figcaption>
+                <div class="camera-image"><video id="side-video" width="720" height="1280" muted playsinline preload="metadata" poster="assets/release-side.jpg" aria-label="Continuous side view of the first hardware release" src="assets/release-side.mp4"></video></div>
+              </figure>
+              <figure class="camera wrist">
+                <figcaption><strong>Wrist camera</strong><span id="wrist-stamp">Recorded frame</span></figcaption>
+                <div class="camera-image"><img id="wrist-frame" width="640" height="480" src="assets/wrist/r4-000.jpg" alt="Robot 4 wrist camera view of the blue platform during the first release"></div>
+              </figure>
+            </div>
+            <div class="measurements">
+              <div class="measure-heading"><h3>Finger spacing</h3><output id="jaw-width">35.3 <small>mm</small></output></div>
+              <svg id="jaw-plot" viewBox="0 0 320 108" role="img" aria-labelledby="plot-label">
+                <title id="plot-label">Raw finger spacing in millimetres over the release window, with the selected time marked.</title>
+                <g id="plot-grid"></g><path id="plot-line"></path><line id="plot-cursor"></line><circle id="plot-dot" r="4"></circle>
+              </svg>
+              <div class="events" id="events" role="group" aria-label="Jump to a recorded gripper event"></div>
+            </div>
+          </div>
+          <noscript><p>The replay controls require JavaScript. <a href="assets/release-side.mp4">Watch the continuous side view.</a></p></noscript>
+        </div>
+        <details class="fold" id="notes"><summary>How to read this recording</summary><dl class="record-notes">
+          <div><dt>Reading the clock</dt><dd>Time starts when the operator pressed Enter. The wrist frames and finger measurements use the robot clock. Two visible arm withdrawals aligned the phone recording to within about one second.</dd></div>
+          <div><dt>Reading the gripper</dt><dd>The trace sums the two measured finger positions and holds each reading until the next sample. “Fingers move” marks the first sample at least 2 mm wider than before the request. The controller confirmed release separately with its calibrated opening estimate.</dd></div>
+        </dl></details>
+      </section>
+
+      <section id="gazebo" class="chapter" aria-labelledby="gazebo-heading">
+        <div class="chapter-intro">
+          <h2 id="gazebo-heading">The tower in Gazebo</h2>
+          <p>In one blue-side simulation on November 29, four static blocks formed a tower by 180 seconds. Two later catches from the turntable brought it to six layers at 300 seconds.</p>
+        </div>
+        <div class="sim-console">
+          <figure class="sim-field">
+            <video id="sim-video" width="1280" height="800" src="assets/gazebo/blue-run.mp4" poster="assets/gazebo/blue-poster.jpg" preload="metadata" playsinline muted controls aria-label="Fixed field view reconstructed in Gazebo from the simulated joint and block poses"></video>
+            <figcaption><strong>Gazebo trajectory replay</strong><span id="sim-frame-time">Recorded run, revision <code>75ef8a9</code></span></figcaption>
+          </figure>
+          <div class="sim-transport" id="sim-transport" hidden>
+            <div class="sim-control-line">
+              <button type="button" id="sim-play" class="transport-play" aria-label="Play Gazebo replay"><span class="play-icon" aria-hidden="true"></span></button>
+              <div class="clock"><span>Simulation clock</span><output id="sim-clock" for="sim-range">180 s</output></div>
+              <div class="scrubber">
+                <label for="sim-range" class="sr-only">Simulation seconds since Enter</label>
+                <input type="range" id="sim-range" min="0" max="300" step="0.1" value="180">
+                <div class="scrub-ends" aria-hidden="true"><span>0 s</span><span>300 s</span></div>
+              </div>
+            </div>
+            <div class="sim-jumps" role="group" aria-label="Jump to a simulation checkpoint">
+              <button type="button" data-sim-time="0">Start</button>
+              <button type="button" data-sim-time="180">180 s cutoff</button>
+              <button type="button" data-sim-time="300">300 s cutoff</button>
+            </div>
+          </div>
+          <aside class="sim-readout" id="sim-readout" aria-label="Recorded block poses" hidden>
+            <div class="sim-count"><output id="sim-count">4</output><span>standing layers</span></div>
+            <p id="sim-tower"></p>
+            <div id="sim-inspect" hidden>
+              <label for="sim-block">Inspect a block</label>
+              <select id="sim-block"></select>
+              <dl class="coordinates">
+                <div><dt>World X</dt><dd id="sim-x">—</dd></div>
+                <div><dt>World Y</dt><dd id="sim-y">—</dd></div>
+                <div><dt>World Z</dt><dd id="sim-z">—</dd></div>
+              </dl>
+              <details class="orient"><summary>Orientation quaternion</summary><p id="sim-orientation"></p></details>
+              <p class="source-time" id="sim-sample"></p>
+            </div>
+          </aside>
+        </div>
+        <p id="sim-warning" class="warning" role="status" hidden></p>
+        <p class="figure-note">The fixed camera replays the recorded poses from revision <code>75ef8a9</code> in Gazebo. Each rendered frame has a match time. The inspector shows coordinates from the latest retained measurement at or before the selected time.</p>
+        <details class="fold"><summary>How a block counts as a layer</summary><p>Count a released block when it has stayed still on the goal, or on another supported block, for at least half a second. The gripper released the fourth block at 171.819 s. Its recorded pose and speed first satisfied the standing test at 172.349 s. <a href="#reproduce">Recompute the checkpoints.</a></p></details>
+        <details class="fold"><summary>How the arm catches a moving cube</summary><p>The controller estimates a cube’s angular motion from at least three time-stamped sightings. It predicts where that cube will enter a reachable arc, then times the descent and finger closure. In this simulated round, two turntable cubes supplied the fifth and sixth layers.</p></details>
+        <div class="sim-comparison">
+          <h3>Two routines on the December 1 build</h3>
+          <p>On December 1 the blue station ran two different routines with revision <code>3aaf87a</code>.</p>
+          <div class="comparison-rows">
+            <div><strong>Static demonstration</strong><p>The four-block demonstration placed all four static blocks.</p></div>
+            <div><strong>Full competition routine</strong><p>The arm kept its first cube in the gripper during the placement recovery. Zero layers stood on the goal at both 180 and 300 seconds.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="film" class="chapter" aria-labelledby="film-heading">
+        <div class="chapter-intro"><h2 id="film-heading">The project in a minute</h2><p>Follow the two lab placements, then see how the simulated tower grew. Choose a question to jump to its answer.</p></div>
+        <div class="feature-film">
+          <video id="project-film" src="assets/film/stratapose.mp4" poster="assets/film/poster.jpg" playsinline preload="metadata" controls aria-label="StrataPose project film with English narration and captions">
+          </video>
+          <div class="film-questions">
+            <h3>In the film</h3>
+            <ol>
+              <li><a href="assets/film/stratapose.mp4#t=0" data-film-time="0"><time>0:00</time><span>Where did the cubes land?</span></a></li>
+              <li><a href="assets/film/stratapose.mp4#t=15" data-film-time="15"><time>0:15</time><span>When did the fingers open?</span></a></li>
+              <li><a href="assets/film/stratapose.mp4#t=39" data-film-time="39"><time>0:39</time><span>How high did the simulated tower stand?</span></a></li>
+            </ol>
+            <p class="film-resources"><a class="text-link" href="assets/film/transcript.txt">Read the transcript</a><a class="text-link" href="assets/film/captions.en.vtt" download>English subtitles</a></p>
+          </div>
+        </div>
+      </section>
+
+      <section id="journal" class="chapter" aria-labelledby="journal-heading">
+        <div class="chapter-intro"><h2 id="journal-heading">Build journal</h2><p>A frame at the platform, a controller decision, and the next measurement each tell a different part of the story.</p></div>
+        <article class="journal-story">
+          <div><h3>Why did the first cube leave the center?</h3>
+            <p>The side camera shows the first cube return with the hand after two descents at the saved center. Across both cubes, none of the six descents produced the contact signal the program checked. The arm carried each cube to an alternate spot where its flat-placement routine allowed release.</p>
+            <p>The upward load estimated from the joints was about 3–7 N near the bottom of those descents. That estimate helps explain what the arm felt. The contact trigger and the clearance beneath the cube still need a direct measurement.</p>
+            <a class="text-link" href="#release">Inspect the first opening</a>
+          </div>
+          <div class="journal-pair">
+            <figure class="result-figure"><img src="assets/method/center-down.webp" width="1024" height="768" loading="lazy" alt="Robot 4 holding the first cube at the bottom of its descent over the blue platform"><figcaption>At the bottom of the first center descent.</figcaption></figure>
+            <figure class="result-figure"><img src="assets/method/center-return.webp" width="1024" height="768" loading="lazy" alt="The first cube still in the fingers as Robot 4 moves up from the center"><figcaption>Five seconds later the cube rises with the hand.</figcaption></figure>
+          </div>
+        </article>
+        <details class="fold"><summary>November 23–25 · Getting from contact to a lift</summary><p>Robot 1 registered a collision during descent on November 23. Two days later, Robot 3 had trouble reaching its viewing pose. On Robot 4, a contact probe drew back as intended, while a separate pick stopped at the jaw-width check. Those sessions motivated changes to the approach and grasp checks.</p></details>
+        <details class="fold"><summary>November 30 · An open request while the close was still active</summary><p>The first loaded close kept trying to reach nearly zero width around the cube for about 110 seconds. The first open request was canceled. After a retry, finger spacing increased at 138.01 s and the controller recorded release at 138.21 s. A later change introduced stopping the outstanding goal before opening. Its effect under load needs a hardware trial.</p></details>
+      </section>
+
+      <section id="reproduce" class="chapter" aria-labelledby="reproduce-heading">
+        <div class="chapter-intro"><h2 id="reproduce-heading">Reproduce a result</h2><p>Start with the Gazebo pose records or the Robot 4 finger measurements. Both downloads work offline.</p></div>
+        <div class="reproduce-grid">
+          <article><h3>Count the simulated tower</h3><p>Download the archive into an empty folder and run these commands there with Python 3. The script checks which released blocks form a stable chain down to the goal.</p>
+            <a class="download-link" href="assets/gazebo/stratapose-replay.zip" download>Download the Gazebo replay kit <span>ZIP</span></a>
+            <pre><code>python3 -m zipfile -e stratapose-replay.zip .
+python3 stratapose-replay/replay.py --time 180
+python3 stratapose-replay/replay.py --time 300</code></pre>
+            <p class="expectation">This November 29 run gives four layers at 180 s and six at 300 s.</p>
+          </article>
+          <article><h3>Measure the opening delay</h3><p>In the CSV, find the last finger-spacing sample before the open request at 114.080280 s. Starting from 35.303060 mm, look for the first sample at least 2 mm wider.</p>
+            <a class="download-link" href="assets/robot4-release.csv" download>Download the Robot 4 trace <span>CSV</span></a>
+            <p class="expectation">The first crossing is at 138.007195 s. Subtract the request time to recover the 23.93 s delay.</p>
+          </article>
+        </div>
+      </section>
+      <footer class="project-footer"><div><strong>StrataPose</strong><span>Zilang Chen, Hengrun Zhao, Xi Chen and Qiwei He</span><span>Penn Engineering · MEAM 5200 · Team 5</span></div><a class="text-link" href="project-card.html">Project card</a></footer>
+    </main>
+  </div>
+</body>
+</html>

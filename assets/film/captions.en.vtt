@@ -1,0 +1,37 @@
+WEBVTT
+
+00:00:00.250 --> 00:00:04.218
+Robot Four uses its wrist camera to find the tag on a cube.
+
+00:00:05.050 --> 00:00:08.730
+The gripper closes, lifts the cube, and carries it to the blue goal.
+
+00:00:10.220 --> 00:00:13.096
+Two cubes make the trip. They finish side by side.
+
+00:00:15.240 --> 00:00:17.358
+How long does it take the fingers to open?
+
+00:00:19.120 --> 00:00:23.624
+At one hundred fourteen seconds, the controller sends the first open request.
+
+00:00:24.050 --> 00:00:30.411
+The gap stays near thirty-five millimeters. The first request is canceled, and the controller tries again.
+
+00:00:31.100 --> 00:00:35.457
+Almost twenty-four seconds after that first request, the fingers start to open.
+
+00:00:36.040 --> 00:00:38.368
+The hand rises. The cube stays put.
+
+00:00:39.260 --> 00:00:44.311
+This Gazebo view uses arm and block positions recorded during an earlier run.
+
+00:00:45.050 --> 00:00:46.774
+Four layers stood at three minutes.
+
+00:00:48.700 --> 00:00:52.717
+Two more cubes from the turntable brought the stack to six at five minutes.
+
+00:00:54.150 --> 00:00:58.972
+Back in the lab, the next challenge is landing the first cube where it can support the second.

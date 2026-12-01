@@ -1,0 +1,17 @@
+StrataPose — Project film
+English transcript
+
+00:00  Where did the cubes land?
+Robot Four uses its wrist camera to find the tag on a cube. The gripper closes, lifts the cube, and carries it to the blue goal. Two cubes make the trip. They finish side by side.
+
+On screen, the field camera shows a tagged block between the fingers. A wrist-camera image from the same run shows the detected tags. The first and second cubes are carried to separate positions on the blue goal.
+
+00:15  When did the fingers open?
+How long does it take the fingers to open? At one hundred fourteen seconds, the controller sends the first open request. The gap stays near thirty-five millimeters. The first request is canceled, and the controller tries again. Almost twenty-four seconds after that first request, the fingers start to open. The hand rises. The cube stays put.
+
+On screen, the side camera, sampled wrist images and measured finger gap share the competition clock. The first open request occurs at 114.08 seconds. The fingers have opened by at least 2 mm at 138.01 seconds, 23.93 seconds later. The side view is aligned to arm motion to about one second.
+
+00:39  How high did the simulated tower stand?
+This Gazebo view uses arm and block positions recorded during an earlier run. Four layers stood at three minutes. Two more cubes from the turntable brought the stack to six at five minutes. Back in the lab, the next challenge is landing the first cube where it can support the second.
+
+On screen, the fixed-camera film shows the start of a recorded blue-side Gazebo run. A diagram reconstructs its standing layers at the two deadlines. Four static blocks stand at 180 seconds. At 300 seconds two turntable blocks stand above them. The film returns to the real platform with the two cubes side by side.
