@@ -90,6 +90,14 @@ function prepareSimulation(data) {
   }
   const sampleTimes = data.samples.map((sample) => sample.t);
   const lastFrame = data.frameTimes.length - 1;
+  const cutoffLinks = {"#gazebo-180": 180, "#gazebo-300": 300};
+  for (const button of document.querySelectorAll(".sim-jumps [data-sim-time]")) {
+    const stack = data.samples[lastRecorded(sampleTimes, Number(button.dataset.simTime))].stack;
+    const turntable = stack.filter(id => id.endsWith("_dynamic")).length;
+    button.querySelector(".checkpoint-count").textContent = stack.length + " layers";
+    button.querySelector(".checkpoint-source").textContent =
+      (stack.length - turntable) + " static" + (turntable ? " + " + turntable + " turntable" : "");
+  }
   const fields = ["sim-x", "sim-y", "sim-z"].map(byId);
   data.ids.forEach((id) => selector.add(new Option(blockName(id, true), id)));
   const cutoffSample = data.samples[lastRecorded(sampleTimes, 180)];
@@ -98,6 +106,8 @@ function prepareSimulation(data) {
   let selected = 180;
   let selectedSample = -1;
   let displayedFrame = -1;
+  let followingVideo = false;
+  let mouseGrab = null;
   let raf = 0;
 
   function showPose() {
@@ -112,7 +122,7 @@ function prepareSimulation(data) {
     displayedFrame = frameIndex;
     const clockLabel = Number(time.toFixed(2)) + " s";
     byId("sim-clock").textContent = clockLabel;
-    slider.value = time;
+    if (Number(slider.value) !== time) slider.value = time;
     slider.setAttribute("aria-valuetext", clockLabel + " after Enter");
     setProgress(slider, (time - data.start) / (data.end - data.start));
     byId("sim-frame-time").textContent = "Rendered view at " + Number(data.frameTimes[frameIndex].toFixed(2)) + " s";
@@ -137,6 +147,8 @@ function prepareSimulation(data) {
   }
 
   function select(time) {
+    followingVideo = false;
+    cancelAnimationFrame(raf);
     video.pause();
     const t = clamp(time, data.start, data.end);
     render(t, lastRecorded(data.frameTimes, t));
@@ -148,7 +160,7 @@ function prepareSimulation(data) {
   }
 
   function tick() {
-    if (video.paused || video.ended) return;
+    if (!followingVideo || video.paused || video.ended) return;
     const frameIndex = videoFrame();
     if (!video.seeking && frameIndex !== displayedFrame) render(data.frameTimes[frameIndex], frameIndex);
     raf = requestAnimationFrame(tick);
@@ -159,21 +171,67 @@ function prepareSimulation(data) {
     play.setAttribute("aria-label", isPlaying ? "Pause Gazebo replay" : "Play Gazebo replay");
   }
 
+  function setFragment(hash) {
+    if (location.hash !== hash) history.replaceState(history.state, "", hash);
+  }
+  function leaveCutoff() {
+    if (Object.hasOwn(cutoffLinks, location.hash)) setFragment("#gazebo");
+  }
+
   selector.addEventListener("change", showPose);
-  slider.addEventListener("input", () => select(Number(slider.value)));
-  jumps.forEach((button) => button.addEventListener("click", () => select(Number(button.dataset.simTime))));
+  slider.addEventListener("input", () => {
+    leaveCutoff();
+    select(Number(slider.value));
+  });
+  // A native desktop drag can finish its change event before the mouse is
+  // released. Preserve normal thumb grabbing and reconcile the final position.
+  slider.addEventListener("pointerdown", event => {
+    if (event.pointerType !== "mouse" || event.button !== 0) return;
+    const track = slider.getBoundingClientRect();
+    const thumb = parseFloat(getComputedStyle(slider).getPropertyValue("--thumb-size"));
+    const extent = data.end - data.start;
+    const center = track.left + thumb / 2 + (Number(slider.value) - data.start) / extent * (track.width - thumb);
+    const offset = event.clientX - center;
+    mouseGrab = {pointer: event.pointerId, thumb, offset: Math.abs(offset) <= thumb / 2 ? offset : 0};
+  });
+  window.addEventListener("pointerup", event => {
+    if (mouseGrab?.pointer !== event.pointerId) return;
+    const {thumb, offset} = mouseGrab;
+    mouseGrab = null;
+    const track = slider.getBoundingClientRect();
+    const perPixel = (data.end - data.start) / (track.width - thumb);
+    const position = clamp(event.clientX - offset - track.left - thumb / 2, 0, track.width - thumb);
+    const step = Number(slider.step);
+    const time = Number((data.start + Math.round(position * perPixel / step) * step).toFixed(1));
+    if (Math.abs(time - Number(slider.value)) > 1.5 * perPixel) {
+      leaveCutoff();
+      select(time);
+    }
+  });
+  window.addEventListener("pointercancel", () => { mouseGrab = null; });
+  window.addEventListener("blur", () => { mouseGrab = null; });
+
+  jumps.forEach(button => button.addEventListener("click", () => {
+    const t = Number(button.dataset.simTime);
+    setFragment(t === data.start ? "#gazebo" : "#gazebo-" + t);
+    select(t);
+  }));
   video.addEventListener("loadedmetadata", seekFrame, {once: true});
   video.addEventListener("playing", () => {
+    if (!followingVideo || video.paused) return;
     cancelAnimationFrame(raf);
     playState(true);
     tick();
   });
   video.addEventListener("pause", () => {
+    if (!video.paused) return;
     cancelAnimationFrame(raf);
     playState(false);
   });
   video.addEventListener("ended", () => {
-    if (video.ended) render(data.end, lastFrame);
+    if (!followingVideo || !video.ended) return;
+    followingVideo = false;
+    render(data.end, lastFrame);
     playState(false);
   });
   function showVideoError() {
@@ -191,13 +249,19 @@ function prepareSimulation(data) {
       }
       return;
     }
+    leaveCutoff();
     if (selected === data.end || video.ended) select(data.start);
+    followingVideo = true;
     video.play().catch((error) => {
       if (error.name !== "AbortError") showVideoError();
     });
   });
   video.controls = false;
-  select(180);
+  select(cutoffLinks[location.hash] ?? 180);
+  window.addEventListener("hashchange", () => {
+    if (Object.hasOwn(cutoffLinks, location.hash)) select(cutoffLinks[location.hash]);
+  });
+  byId("sim-inspect").open = window.matchMedia("(min-width: 761px)").matches;
   byId("sim-transport").hidden = false;
   byId("sim-readout").hidden = false;
   byId("sim-inspect").hidden = false;
@@ -206,23 +270,48 @@ function prepareSimulation(data) {
 function prepareProjectFilm() {
   const video = byId("project-film");
   const questions = [...document.querySelectorAll("[data-film-time]")];
+  const times = questions.map(link => Number(link.dataset.filmTime));
+  const rows = questions.map(link => link.closest("li"));
+
   function markQuestion() {
-    const index = lastRecorded(questions.map((link) => Number(link.dataset.filmTime)), video.currentTime);
+    const index = lastRecorded(times, video.currentTime);
     questions.forEach((link, i) => {
       if (i === index) link.setAttribute("aria-current", "time");
       else link.removeAttribute("aria-current");
     });
   }
-  questions.forEach((link) => link.addEventListener("click", (event) => {
-    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    video.currentTime = Number(link.dataset.filmTime);
-    const box = video.getBoundingClientRect();
-    if (box.top < 45 || box.bottom > innerHeight) video.scrollIntoView({block: "center"});
-    video.play().catch(() => { video.focus(); });
+  function rememberChapter(index, time) {
+    history.replaceState({...history.state, filmTime: time}, "", "#" + rows[index].id);
+  }
+  function readChapter() {
+    const index = rows.findIndex(row => "#" + row.id === location.hash);
+    if (index < 0) return;
+    const time = history.state?.filmTime;
+    video.pause();
+    video.currentTime = Number.isFinite(time) && lastRecorded(times, time) === index ? time : times[index];
     markQuestion();
-  }));
+  }
+  questions.forEach((link, index) => {
+    link.addEventListener("click", (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      rememberChapter(index, times[index]);
+      video.currentTime = times[index];
+      const box = video.getBoundingClientRect();
+      if (box.top < 45 || box.bottom > innerHeight) video.scrollIntoView({block: "center"});
+      video.play().catch(() => { video.focus(); });
+      markQuestion();
+    });
+    rows[index].querySelector(".film-evidence").addEventListener("click", (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      video.pause();
+      const time = lastRecorded(times, video.currentTime) === index ? video.currentTime : times[index];
+      rememberChapter(index, time);
+    });
+  });
+  window.addEventListener("hashchange", readChapter);
   video.addEventListener("timeupdate", markQuestion);
+  readChapter();
   markQuestion();
 }
 

@@ -21,14 +21,45 @@
   <script>
     const frame = document.querySelector("iframe");
     const fullViewport = document.querySelector("header a");
+    let pendingFragment = "";
     function showSection() {
-      const section = /^#[a-z-]+$/.test(location.hash) ? location.hash : "";
-      fullViewport.href = "index.html" + section;
+      pendingFragment = /^#[a-z][a-z0-9-]*$/.test(location.hash) ? location.hash : "";
+      fullViewport.href = "index.html" + pendingFragment;
       frame.src = fullViewport.href;
     }
+    function visibleSection(doc) {
+      const sections = [...doc.querySelectorAll("main > section")];
+      const view = doc.defaultView;
+      if (view.scrollY + view.innerHeight >= doc.documentElement.scrollHeight - 2) return sections.at(-1);
+      return sections.findLast(section => section.getBoundingClientRect().top < view.innerHeight * .32) || sections[0];
+    }
+    frame.addEventListener("load", () => {
+      const doc = frame.contentDocument;
+      if (!doc) return;
+      const view = doc.defaultView;
+      function trackArrival() {
+        if (!pendingFragment) return;
+        const target = doc.getElementById(pendingFragment.slice(1));
+        if (target && target.closest("section") === visibleSection(doc)) pendingFragment = "";
+      }
+      function manualScroll() { pendingFragment = ""; }
+      view.addEventListener("hashchange", () => { pendingFragment = new URL(doc.URL).hash; trackArrival(); });
+      view.addEventListener("scroll", trackArrival, {passive: true});
+      view.addEventListener("wheel", manualScroll, {passive: true});
+      view.addEventListener("touchmove", manualScroll, {passive: true});
+      view.addEventListener("keydown", event => {
+        if (["PageUp", "PageDown", "Home", "End", " ", "ArrowDown", "ArrowUp"].includes(event.key)) manualScroll();
+      });
+      trackArrival();
+    });
     fullViewport.addEventListener("click", () => {
-      const active = frame.contentDocument?.querySelector(".chapters-inner a[aria-current]");
-      if (active) fullViewport.hash = active.hash;
+      const doc = frame.contentDocument;
+      if (!doc) return;
+      const active = visibleSection(doc);
+      if (!active) return;
+      const hash = new URL(doc.URL).hash;
+      const target = doc.getElementById(hash.slice(1));
+      fullViewport.hash = hash && (hash === pendingFragment || target?.closest("section") === active) ? hash : active.id;
     });
     showSection();
     window.addEventListener("hashchange", showSection);

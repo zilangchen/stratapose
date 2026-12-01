@@ -16,7 +16,7 @@ const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
 const eventLabels = {
   request: "Open requested",
   retry: "Open retried",
-  motion: "Fingers move (+2 mm)",
+  motion: "First measured opening",
   release: "Release confirmed"
 };
 
@@ -129,6 +129,30 @@ function preparePlot() {
   byId("plot-line").setAttribute("d", path);
   byId("plot-cursor").setAttribute("y1", bounds.top);
   byId("plot-cursor").setAttribute("y2", bounds.bottom);
+}
+
+function prepareReleaseCameras() {
+  const pair = document.querySelector(".camera-pair");
+  const switches = [...pair.querySelectorAll("[data-camera]")];
+  const narrow = window.matchMedia("(max-width: 530px)");
+  let camera = "side";
+
+  function update() {
+    pair.dataset.view = camera;
+    for (const button of switches) {
+      const active = button.dataset.camera === camera;
+      button.setAttribute("aria-pressed", String(active));
+      byId(button.getAttribute("aria-controls")).toggleAttribute("inert", narrow.matches && !active);
+    }
+    pair.querySelector(".camera-switch").hidden = !narrow.matches;
+  }
+
+  switches.forEach((button) => button.addEventListener("click", () => {
+    camera = button.dataset.camera;
+    update();
+  }));
+  narrow.addEventListener("change", update);
+  update();
 }
 
 function prepareReplay() {
@@ -324,8 +348,16 @@ function prepareReplay() {
     warm.disconnect();
   }, {rootMargin: "220px"});
   warm.observe(byId("instrument"));
-  render(selected);
-  seekVideo();
+  function openMeasuredEvent() {
+    if (location.hash === "#release-motion") selectTime(replay.events.find(event => event.id === "motion").t);
+  }
+  sideVideo.controls = false;
+  byId("instrument").querySelector(".transport").hidden = false;
+  byId("instrument").querySelector(".measurements").hidden = false;
+  prepareReleaseCameras();
+  selectTime(selected);
+  openMeasuredEvent();
+  window.addEventListener("hashchange", openMeasuredEvent);
 }
 
 function prepareChapters() {
