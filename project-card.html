@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f8fa">
+  <title>StrataPose · Project card</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="site.css">
+  <style>
+    body { min-height: 100svh; display: grid; place-items: center; padding: clamp(16px, 5vw, 72px); }
+    main { width: min(760px, 100%); display: grid; grid-template-columns: 1fr 1fr; border-radius: 8px; overflow: hidden; background: white; border: 1px solid var(--line); }
+    img { width: 100%; height: 100%; object-fit: contain; background: #172d42; }
+    .copy { display: grid; align-content: center; justify-items: start; gap: 13px; padding: clamp(20px, 3vw, 36px); }
+    h1 { font-size: clamp(2.6rem, 5.8vw, 3.8rem); }
+    .affiliation-line { color: var(--muted); font-size: .84rem; }
+    a { color: var(--blue); text-underline-offset: .2em; font-weight: 700; }
+    @media (max-width: 560px) { main { grid-template-columns: 1fr; max-width: 380px; } img { height: auto; } }
+  </style>
+</head>
+<body>
+  <main aria-label="Project card for StrataPose">
+    <img width="1024" height="768" src="assets/method/first-lift.webp" alt="Robot 4 lifting a tagged cube from the supply platform">
+    <div class="copy">
+      <p class="affiliation-line">Penn Engineering · MEAM 5200</p>
+      <h1>StrataPose</h1>
+      <p>Wrist-camera guidance for block stacking with a Franka Panda.</p>
+      <a href="index.html">Explore the project</a>
+    </div>
+  </main>
+</body>
+</html>
