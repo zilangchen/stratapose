@@ -282,7 +282,7 @@
             <tr><th scope="row">Position error</th><td>0.26 mm</td><td>0.23 mm</td></tr>
           </tbody></table>
         </div>
-        <p class="figure-note">Both solvers reached all five targets on Robot 1. Solve time is computer time. After each move, we used the settled joint feedback to calculate the hand’s position error.</p>
+        <p class="figure-note">Both solvers reached all five targets on Robot 1. Solve time measures elapsed time inside the solver. After each move, we used settled joint feedback to calculate the hand’s position error.</p>
       </div>
     </section>
 
@@ -364,7 +364,7 @@
             <tr><th scope="row">Path length</th><td>3.71 rad</td><td>7.4 rad</td></tr>
           </tbody></table>
         </div>
-        <p class="figure-note">Both planners attempted each map ten times. Time and length are medians over successful plans. Path length sums the distance between configurations in joint space.</p>
+        <p class="figure-note">Each planner ran ten offline trials per map. Time and length are medians over successful plans. Path length sums the distance between configurations in joint space.</p>
       </div>
       <div class="planner-figure"><figure class="map-example">
           <figcaption><h3>Two paths around the same plate</h3>
