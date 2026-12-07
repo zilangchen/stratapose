@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <title>StrataPose · Mobile preview</title>
+  <script defer src="preview-position.js"></script>
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; min-height: 100vh; display: grid; place-content: start center; background: #e9eff4; color: #172d42; font: 15px/1.4 system-ui,sans-serif; }
@@ -16,53 +17,7 @@
 </head>
 <body>
   <header><strong>Mobile preview</strong><a href="index.html">Full viewport</a></header>
-  <iframe title="Interactive mobile website"></iframe>
-  <noscript><style>iframe { display: none; }</style><p><a href="index.html">Open the project website</a></p></noscript>
-  <script>
-    const frame = document.querySelector("iframe");
-    const fullViewport = document.querySelector("header a");
-    let pendingFragment = "";
-    function showSection() {
-      pendingFragment = /^#[a-z][a-z0-9-]*$/.test(location.hash) ? location.hash : "";
-      fullViewport.href = "index.html" + pendingFragment;
-      frame.src = fullViewport.href;
-    }
-    function visibleSection(doc) {
-      const sections = [...doc.querySelectorAll("main > section")];
-      const view = doc.defaultView;
-      if (view.scrollY + view.innerHeight >= doc.documentElement.scrollHeight - 2) return sections.at(-1);
-      return sections.findLast(section => section.getBoundingClientRect().top < view.innerHeight * .32) || sections[0];
-    }
-    frame.addEventListener("load", () => {
-      const doc = frame.contentDocument;
-      if (!doc) return;
-      const view = doc.defaultView;
-      function trackArrival() {
-        if (!pendingFragment) return;
-        const target = doc.getElementById(pendingFragment.slice(1));
-        if (target && target.closest("section") === visibleSection(doc)) pendingFragment = "";
-      }
-      function manualScroll() { pendingFragment = ""; }
-      view.addEventListener("hashchange", () => { pendingFragment = new URL(doc.URL).hash; trackArrival(); });
-      view.addEventListener("scroll", trackArrival, {passive: true});
-      view.addEventListener("wheel", manualScroll, {passive: true});
-      view.addEventListener("touchmove", manualScroll, {passive: true});
-      view.addEventListener("keydown", event => {
-        if (["PageUp", "PageDown", "Home", "End", " ", "ArrowDown", "ArrowUp"].includes(event.key)) manualScroll();
-      });
-      trackArrival();
-    });
-    fullViewport.addEventListener("click", () => {
-      const doc = frame.contentDocument;
-      if (!doc) return;
-      const active = visibleSection(doc);
-      if (!active) return;
-      const hash = new URL(doc.URL).hash;
-      const target = doc.getElementById(hash.slice(1));
-      fullViewport.hash = hash && (hash === pendingFragment || target?.closest("section") === active) ? hash : active.id;
-    });
-    showSection();
-    window.addEventListener("hashchange", showSection);
-  </script>
+  <iframe name="stratapose-mobile" title="Interactive mobile website"></iframe>
+  <noscript><style>iframe { display: none; }</style><p><a href="index.html">Open the project website</a> · <a href="course-labs.html">Open the course labs</a></p></noscript>
 </body>
 </html>
