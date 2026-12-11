@@ -76,7 +76,7 @@
     if (event.source !== parent || !matchesOrigin(event.origin) ||
         event.data?.kind !== "stratapose-connect" || typeof token !== "string" || !token.startsWith(prefix)) return;
     window.removeEventListener("message", connect);
-    const sections = [...document.querySelectorAll("#main > section[id]")];
+    const sections = [...document.querySelectorAll("#main section[id]")];
     if (!sections.length) return;
     let pending = safeHash(location.hash);
     let lastPosition;
