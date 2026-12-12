@@ -1,0 +1,11 @@
+checkpoint_s,level,block,source,shape,release_s,x_mm,y_mm,height_mm,points_per_mm
+180,1,cube4,static,cube,42.731,561.917,-819.369,25.397,10
+180,2,cube2,static,cube,84.129,561.819,-819.747,76.192,10
+180,3,cube1,static,cube,125.629,561.726,-820.154,126.989,10
+180,4,rect3,static,rectangle,166.934,562.059,-820.260,177.788,20
+300,1,cube4,static,cube,42.731,561.916,-819.386,25.395,10
+300,2,cube2,static,cube,84.129,561.818,-819.793,76.189,10
+300,3,cube1,static,cube,125.629,561.724,-820.230,126.983,10
+300,4,rect3,static,rectangle,166.934,562.055,-820.361,177.779,20
+300,5,cube8,turntable,cube,219.331,561.831,-819.934,228.577,20
+300,6,cube6,turntable,cube,260.029,563.365,-823.157,279.376,20
