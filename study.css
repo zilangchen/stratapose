@@ -15,14 +15,14 @@
 .study .mast-inner, .study .page-grid, .study .hero { max-width: 1512px; }
 .study .mast-inner { min-height: 76px; }
 .mast-links { display: flex; align-items: center; gap: clamp(20px, 2.6vw, 44px); margin-left: auto; }
-.mast-links a, .tower-link, .role-link, .team-focus h3 a { text-decoration: none; }
+.mast-links a, .tower-link, .role-link { text-decoration: none; }
 .mast-links a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: .93rem; font-weight: 700; }
-.mast-links a:hover, .team-focus h3 a:hover { color: var(--blue); }
+.mast-links a:hover { color: var(--blue); }
 .mast-links .play-icon { transform: scale(.81); }
 .mast-links .portfolio { color: var(--blue); }
 .portfolio::before { content: ""; height: 22px; margin-right: clamp(12px, 1.85vw, 30px); border-left: 1px solid var(--line); }
-.portfolio span, .team-focus h3 a span { font-family: Arial, sans-serif; color: var(--blue); }
-.portfolio:hover span, .role-link:hover strong span { transform: translate(3px,-2px); }
+.portfolio span { font-family: Arial, sans-serif; color: var(--blue); }
+.portfolio:hover span { transform: translate(3px,-2px); }
 .opening {
   background: linear-gradient(100deg,#fff 18%,#ffffffd9 44%,#eef4fc99 80%),
     linear-gradient(#d4e0ef6c 1px,transparent 1px) center / 36px 36px,
@@ -44,7 +44,6 @@
 }
 .hero-meta { color: var(--blue); display: flex; align-items: center; gap: 11px; margin-bottom: clamp(16px, 1.8vw, 31px); }
 .hero-meta span { color: #6c86a2; }
-.hero-meta b { display: none; }
 .study h1 { font-size: clamp(3.45rem, 18.8cqi, 7.4rem); line-height: .99; letter-spacing: -.034em; margin-left: -.04em; }
 .study .hero .subtitle {
   font-size: clamp(1.34rem, 5.35cqi, 2rem);
@@ -60,11 +59,7 @@
 .study .primary { border-radius: 7px; padding: 10px 20px; box-shadow: 0 2px 4px #17398521; }
 .tower-link { display: inline-flex; align-items: center; gap: 12px; }
 .tower-link span { font-size: 1.2em; color: var(--blue); }
-.tower-link:hover, .role-link:hover strong { color: var(--blue); }
-.role-link { display: block; margin-top: clamp(28px, 3.2vw, 54px); padding-top: 17px; border-top: 1px solid var(--line); max-width: 425px; }
-.role-link strong { display: inline-flex; align-items: center; gap: 7px; font-size: .95rem; }
-.role-link strong span { color: var(--blue); }
-.role-link > span { display: block; font-size: .92rem; color: var(--muted); margin-top: 4px; }
+.tower-link:hover { color: var(--blue); }
 .study .film-frame { background: #0d203b; border-radius: 12px; box-shadow: 0 14px 40px -20px #12336c73; }
 .study .film-controls { padding-inline: 18px; min-height: 44px; }
 .study .hero-film > figcaption { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; padding-top: 16px; font-size: .845rem; }
@@ -103,15 +98,6 @@
 .study .fold summary:hover { color: var(--blue); }
 .study .fold + .fold { margin-top: 0; }
 #release-motion + .fold { margin-top: 22px; }
-.team-grid { display: grid; grid-template-columns: 1.32fr 1fr; gap: clamp(26px, 4vw, 68px); }
-.team-grid article { border-top: 1px solid var(--line); padding-top: 16px; }
-.team-grid .team-focus { border-top: 2px solid var(--blue); }
-.team-focus p, .team-list p { margin-top: 12px; color: var(--muted); line-height: 1.57; }
-.team-focus .focus-label { color: var(--blue); font-weight: 700; font-size: .91rem; margin-top: 6px; }
-.team-focus .text-link { display: inline-block; margin-top: 19px; font-weight: 700; font-size: .95rem; }
-.team-list { display: grid; gap: 18px; }
-.team-list article h3 { font-size: 1.15rem; }
-.team-list p { font-size: .96rem; margin-top: 6px; }
 .field-trials { border-block: 1px solid #a9bbd1; }
 .field-trials article {
   display: grid;
@@ -149,7 +135,7 @@
 .study .project-footer { padding-block: 28px; flex-wrap: wrap; gap: 15px 25px; }
 .project-footer div { margin-right: auto; }
 @media (prefers-reduced-motion:no-preference) {
-  .role-link strong span, .portfolio span, .primary, .tower-link, .labs-index a::after { transition: transform .18s ease, background-color .18s ease, color .18s ease; }
+  .portfolio span, .primary, .tower-link, .labs-index a::after { transition: transform .18s ease, background-color .18s ease, color .18s ease; }
   .primary:hover, .tower-link:hover { transform: translateY(-2px); }
   .study .labs-index a:hover::after { transform: translate(3px,-3px); }
 }
@@ -175,8 +161,6 @@
   .study .hero-links { margin-top: 0; gap: 6px 16px; }
   .study .primary, .tower-link { font-size: .87rem; gap: 8px; min-height: 43px; }
   .study .primary { padding-inline: 13px; }
-  .role-link { margin-top: 20px; padding-top: 10px; }
-  .role-link > span { font-size: .85rem; }
   .hero-meta { margin-bottom: 12px; }
 }
 @media (max-width: 920px) {
@@ -200,15 +184,11 @@
   .study .film-controls { padding-inline: 10px; }
   .study .hero-film > figcaption { padding-top: 11px; display: grid; grid-template-columns: 1fr auto; }
   .study .hero-film > figcaption span { grid-column: 1 / -1; grid-row: 2; }
-  .role-link { grid-row: 6; margin-top: 0; padding-top: 13px; }
-  .role-link > span { margin-top: 2px; }
   .study .kicker { font-size: .67rem; gap: 4px 9px; letter-spacing: .065em; }
-  .study #tower { padding-top: 20px; }
+  .study #team { padding-top: 26px; }
   .study #tower .chapter-intro { margin-bottom: 17px; }
   .kicker span::before { margin-right: 9px; }
   .study .chapter-intro p:not(.kicker) { font-size: .975rem; }
-  .team-grid { grid-template-columns: minmax(0,1fr); }
-  .team-list { gap: 16px; }
   .study .labs-index a { padding-left: 35px; }
   .study .project-footer { display: flex; gap: 12px 20px; }
   .project-footer div { width: 100%; }
@@ -216,7 +196,6 @@
 @media (max-width: 670px) {
   .study .course, .mast-links a:first-child { display: none; }
   .mast-links a, .mast-links .portfolio { font-size: .82rem; }
-  .hero-meta b { display: inline; font-weight: inherit; }
   .portfolio::before { display: none; }
   .field-trials article { grid-template-columns: 1fr; padding: 20px 0; }
   .field-trials li span { font-size: .78rem; }

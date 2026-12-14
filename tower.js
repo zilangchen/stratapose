@@ -147,13 +147,16 @@
     document.getElementById("layer-title").textContent =
       `Layer ${row.level} · ${origin(row)} · ${blockName(row).toLowerCase()}`;
     document.getElementById("layer-detail").textContent =
-      `Released at ${row.release.toFixed(2)} s. At ${row.time} s, its center was ${row.height.toFixed(3)} mm above the goal. That earns ${format.format(row.height*row.rate)} points at ${row.rate} per mm.`;
+      `Released at ${row.release.toFixed(2)} s. At ${row.time} s, its center was ${row.height.toFixed(3)} mm above the goal.`;
+    document.getElementById("layer-points").textContent =
+      `The selected block earns ${format.format(row.height*row.rate)} points at ${row.rate} per mm.`;
   }
 
   function showCutoff(time) {
     rows = readings.filter(row => row.time === time);
     cutoffs.forEach(button => button.setAttribute("aria-pressed", +button.dataset.cutoff === time));
     document.getElementById("tower-count").textContent = rows.length;
+    document.getElementById("turntable-count").textContent = rows.filter(row=>row.source==="turntable").length;
     const score = rows.reduce((sum, row) => sum + row.height*row.rate, 0);
     document.getElementById("tower-score").textContent = format.format(Math.round(score));
     diagram.querySelector("#model-blocks").innerHTML = rows.map(drawBlock).join("");
