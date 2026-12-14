@@ -18,10 +18,13 @@
   const twist = [-1,1,1,-1,1,1,0];
   function forward([t,...q]) {
     let [x,y,z] = basis, origin = zero;
-    const joints = [], axes = [];
+    const joints = [], links = [[zero,basis]];
     for (let i=0; i<7; i++) {
       joints.push(add(origin,mul(z,centers[i])));
-      axes.push(z);
+      // Link visuals use URDF joint frames, before the DH link twist.
+      // Joint 7's -45 degree offset belongs to the hand, not to link 7.
+      const linkX=add(mul(x,cos(q[i])),mul(y,sin(q[i])));
+      links.push([i===6 ? origin : add(origin,mul(z,offsets[i])),[linkX,cross(z,linkX),z]]);
       const a = q[i] - (i===6 ? PI/4 : 0);
       x = add(mul(x,cos(a)),mul(y,sin(a)));
       const normal = cross(z,x);
@@ -29,7 +32,7 @@
       if (twist[i]) [y,z] = [mul(z,twist[i]),mul(normal,-twist[i])];
       else y = normal;
     }
-    return {t,q,joints,axes,tip:origin,frame:[x,y,z]};
+    return {t,q,joints,links,tip:origin,frame:[x,y,z]};
   }
 
   // Reusable local meshes, transformed by a frame at draw time. Surface of
@@ -61,7 +64,7 @@
     return data;
   }
 
-  function renderer(gl) {
+  function renderer(gl,meshes) {
     const program = gl.createProgram();
     function shader(type,source) {
       const s = gl.createShader(type);
@@ -100,27 +103,57 @@
       loc[name] = gl.getUniformLocation(program,name);
     const ball = lathe(roundEnd);
     const tube = lathe([[0,-1,0,-1],[1,-1,0,-1],[1,-1,1,0],[1,1,1,0],[1,1,0,1],[0,1,0,1]]);
-    const shell = lathe([[0,-1,0,-1],[.85,-1,0,-1],[.98,-.88,.9,-.43],[1,-.79,1,0],
-                         [.93,.7,1,.08],[.85,.9,.8,.6],[.68,1,0,1],[0,1,0,1]]);
     const data = [], ranges = {};
-    for (const [name,arr] of Object.entries({ball,tube,shell,box:box()})) {
+    for (const [name,arr] of Object.entries({ball,tube,box:box()})) {
       ranges[name] = [data.length/6,arr.length/6];
       data.push(...arr);
     }
-    gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);
-    for (const [name,start] of [['p',0],['normal',12]]) {
-      const i = gl.getAttribLocation(program,name);
-      gl.vertexAttribPointer(i,3,gl.FLOAT,false,24,start);
-      gl.enableVertexAttribArray(i);
-    }
+    const position = gl.getAttribLocation(program,'p'), normal = gl.getAttribLocation(program,'normal');
+    gl.enableVertexAttribArray(position);
+    gl.enableVertexAttribArray(normal);
     gl.enable(gl.DEPTH_TEST);
     gl.enable(gl.CULL_FACE);
-    const white=[.97,.985,1], metal=[.67,.74,.84], ink=[.14,.19,.28], blue=[.13,.41,.99];
-    function draw(shape,center,frame,size,color) {
+    function buffer(type,bytes) {
+      const id=gl.createBuffer();
+      gl.bindBuffer(type,id);
+      gl.bufferData(type,bytes,gl.STATIC_DRAW);
+      return id;
+    }
+    const primitives=buffer(gl.ARRAY_BUFFER,new Float32Array(data));
+    const parts={};
+    for(const [name,batches] of Object.entries(meshes)) {
+      parts[name]=batches.map(([rgb,n,encoded])=>{
+        const bytes=Uint8Array.from(atob(encoded),ch=>ch.charCodeAt(0));
+        return {
+          positions:buffer(gl.ARRAY_BUFFER,bytes.subarray(0,n)),
+          faces:buffer(gl.ELEMENT_ARRAY_BUFFER,bytes.subarray(n)),
+          count:(bytes.length-n)/2,
+          paint:rgb.map(v=>Math.max(.13,Math.pow(v,.72)*.94))
+        };
+      });
+    }
+    const metal=[.67,.74,.84], blue=[.13,.41,.99];
+    function transform(center,frame,size) {
       gl.uniformMatrix3fv(loc.rotation,false,frame.flat());
       gl.uniform3fv(loc.offset,sub(center,focus));
       gl.uniform3fv(loc.scale,size);
+    }
+    function part(name,center,axes) {
+      transform(center,axes,[1/64,1/64,1/64]);
+      for(const batch of parts[name]) {
+        gl.bindBuffer(gl.ARRAY_BUFFER,batch.positions);
+        gl.vertexAttribPointer(position,3,gl.SHORT,false,10,0);
+        gl.vertexAttribPointer(normal,3,gl.BYTE,true,10,6);
+        gl.uniform3fv(loc.paint,batch.paint);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,batch.faces);
+        gl.drawElements(gl.TRIANGLES,batch.count,gl.UNSIGNED_SHORT,0);
+      }
+    }
+    function draw(shape,center,frame,size,color) {
+      gl.bindBuffer(gl.ARRAY_BUFFER,primitives);
+      gl.vertexAttribPointer(position,3,gl.FLOAT,false,24,0);
+      gl.vertexAttribPointer(normal,3,gl.FLOAT,false,24,12);
+      transform(center,frame,size);
       gl.uniform3fv(loc.paint,color);
       gl.drawArrays(gl.TRIANGLES,...ranges[shape]);
     }
@@ -135,7 +168,7 @@
       gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
       gl.uniformMatrix3fv(loc.view,false,basis.flatMap((_,i) => view.map(axis=>axis[i])));
       gl.uniform3fv(loc.lens,lens);
-      const {tip,joints,axes,frame} = pose;
+      const {tip,joints,links,frame} = pose;
       const hand = (y,z) => add(tip,add(mul(frame[1],y),mul(frame[2],z)));
       const link = [zero,...joints.slice(1),hand(0,-80)];
       if (geometry) {
@@ -147,34 +180,14 @@
         draw('box',hand(0,-83.5),frame,[36,104,46.5],metal);
         for(const s of [-1,1]) draw('box',hand(40.5*s,-12.5),frame,[10,15.5,32.5],blue);
       } else {
-        // Original stylized casing around the measured joint centers.
-        rod(zero,[0,0,23],99,ink);
-        rod([0,0,23],[0,0,35],95,metal);
-        rod([0,0,35],joints[0],88,white,'shell');
-        for (let i=0;i<7;i++) {
-          const j=joints[i], axis=axes[i], r=[70,64,58,55,51,46,40][i];
-          const along = k=>add(j,mul(axis,k*r));
-          if(i<6) rod(j,joints[i+1],r*.98,white,'shell');
-          sphere(j,r*.96,white);
-          rod(along(-.76),along(.76),r,white,'shell');
-          for (const sign of [-1,1]) {
-            const end=k=>along(k*sign);
-            rod(end(.69),end(.94),r*.84,ink);
-            rod(end(.94),end(1.02),r*.72,metal);
-            rod(end(1.02),end(1.07),r*.62,white);
-            rod(end(1.07),end(1.10),r*.29,blue);
-          }
-        }
-        rod(joints[6],hand(0,-106),39,ink);
-        rod(hand(0,-131),hand(0,-119),40,blue);
-        draw('box',hand(0,-79),frame,[29,93,27],white);
-        draw('box',hand(0,-51),frame,[25,85,6],ink);
-        for(const s of [-1,1]) {
-          draw('box',hand(s*40,-32),frame,[13,15,15],metal);
-          draw('box',hand(s*31,-5),frame,[9,6,24],ink);
-        }
+        links.forEach(([center,axes],i)=>part('link'+i,center,axes));
+        // 107 mm from joint 7 to flange, 58.4 mm from flange to finger roots.
+        // Match the recorded course TCP (210 mm) and the modeled 50 mm cube.
+        part('hand',hand(0,-103),frame);
+        part('finger',hand(25,-44.6),frame);
+        part('finger',hand(-25,-44.6),[mul(frame[0],-1),mul(frame[1],-1),frame[2]]);
       }
-      draw('box',tip,frame,[25,25,25],[1,.60,.09]);
+      draw('box',tip,frame,[25,25,25],[.66,.49,.29]);
     };
   }
 
@@ -183,10 +196,11 @@
     const canvas=node.querySelector('#arm-model'), floor=node.querySelector('#arm-floor');
     const ctx=floor.getContext('2d');
     const gl=canvas.getContext('webgl',{alpha:true,antialias:true});
-    let render = gl && renderer(gl);
-    const update = (pose,geometry,yaw,pitch,zoom) => {
+    let render;
+    const trail = poses.map(p=>p.tip);
+    const update = (pose,geometry,yaw,pitch,zoom,showTrace) => {
       const w=node.clientWidth,h=node.clientHeight,dpr=Math.min(devicePixelRatio,2);
-      if(!w||!h) return;
+      if(!w||!h||!render) return;
       for(const c of [canvas,floor]) {
         if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)) {
           c.width=Math.round(w*dpr); c.height=Math.round(h*dpr);
@@ -207,41 +221,27 @@
         ctx.strokeStyle=color; ctx.lineWidth=width; ctx.stroke();
       }
       ctx.lineJoin='round'; ctx.lineCap='round';
-      for (let t=-1200;t<=1800;t+=100) {
-        stroke([[t,-1400,0],[t,1400,0]],'#bbcad982');
-        stroke([[-1200,t,0],[1800,t,0]],'#bbcad982');
-      }
       function shadow(p,rx,ry) {
         ctx.save();ctx.translate(...project(p));ctx.scale(rx*k,ry*k);
         const g=ctx.createRadialGradient(0,0,0,0,0,1);
         g.addColorStop(0,'#213f6880');g.addColorStop(1,'#213f6800');
         ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore();
       }
-      shadow([110,0,0],370,90); shadow(zero,148,48);
-      const base=[pose.tip[0],pose.tip[1],0];
-      ctx.setLineDash([3,4]); stroke([base,pose.tip],'#4766a7');
-      ctx.setLineDash([]);
-      const trail = poses.filter((_,i)=>i%4===0 || i===poses.length-1).map(p=>p.tip);
-      stroke(trail,'#2259df',2.6);
-      for(const i of [0,133,255,poses.length-1]) {
-        ctx.beginPath();ctx.arc(...project(poses[i].tip),3,0,2*PI);
-        ctx.fillStyle='#174ac2';ctx.fill();
-      }
-      if(render) render(pose,geometry,[right,top,eye],[2*k/w,2*k/h,-1/2000]);
-      else {
-        // Project the very same joint samples when the browser disables WebGL.
-        const pts=[zero,...pose.joints,pose.tip];
-        stroke(pts,'#1e3971',40*k);stroke(pts,'#f6fbff',29*k);
-        for(const j of pose.joints) {
-          ctx.beginPath();ctx.arc(...project(j),25*k,0,2*PI);
-          ctx.fillStyle='#2151c3';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke();
+      shadow([80,0,0],310,72); shadow(zero,155,42);
+      if(showTrace) {
+        const base=[pose.tip[0],pose.tip[1],0];
+        ctx.setLineDash([3,4]); stroke([base,pose.tip],'#4766a7');
+        ctx.setLineDash([]);
+        stroke(trail,'#325785',1.7);
+        for(const i of [0,133,255,poses.length-1]) {
+          ctx.beginPath();ctx.arc(...project(poses[i].tip),3,0,2*PI);
+          ctx.fillStyle='#174ac2';ctx.fill();
         }
-        const [x,y]=project(pose.tip);
-        ctx.fillStyle='#ec9400';ctx.fillRect(x-22*k,y-22*k,44*k,44*k);
       }
+      render(pose,geometry,[right,top,eye],[2*k/w,2*k/h,-1/2000]);
       node.parentNode.querySelector('.arm-scale').style.width=(100*k)+'px';
     };
-    return {update,available:!!gl,restore(){render=renderer(gl);}};
+    return {update,available:!!gl,restore(){render=renderer(gl,window.fr3Meshes);}};
   }
   window.StrataArm = {forward,makeView};
 })();

@@ -33,7 +33,9 @@
   let yaw=.58, pitch=.38, zoom=1, speed=2, frame=0, start;
   slider.min=first; slider.max=last;
   slider.step='any';
-  function redraw() { model.update(pose,shapes,yaw,pitch,zoom); }
+  const trace = $('show-trace');
+  function redraw() { model.update(pose,shapes,yaw,pitch,zoom,trace.checked); }
+  trace.addEventListener('change',redraw);
   function seek(t) {
     time=Math.max(first,Math.min(t,last));
     slider.value=time;
@@ -94,10 +96,41 @@
     if(Object.hasOwn(keys,e.key)){e.preventDefault();cue(keys[e.key]);}
   };
   jumps.forEach(b=>b.onclick=()=>cue(poses[Number(b.dataset.pose)].t));
-  if(!model.available) {
-    toggle.hidden=true;
-    view.parentNode.querySelector('.arm-hint').textContent='Joint diagram · Drag to rotate';
+  // The geometry is optional: no model download on the main reading path.
+  const status = $('mesh-status');
+  const tools = panel.querySelector('.arm-tools');
+  function photo(message) {
+    tools.hidden=true;
+    view.hidden=true;
+    $('arm-still').hidden=false;
+    panel.querySelector('.arm-scale').hidden=true;
+    status.textContent=message;
+    panel.dataset.model='photo';
   }
+  function display() {
+    try {
+      model.restore();
+      redraw();
+      status.textContent='';
+      tools.hidden=false;
+      panel.dataset.model='fr3';
+    } catch(error) {
+      console.error(error);
+      photo('3D unavailable · Still from the lift');
+    }
+  }
+  if (model.available) {
+    const loader = new IntersectionObserver(([e])=>{
+      if(!e.isIntersecting) return;
+      loader.disconnect();
+      const asset = document.createElement('script');
+      asset.src='assets/fr3.js';
+      asset.onload=display;
+      asset.onerror=()=>photo('Model unavailable · Still from the lift');
+      document.head.append(asset);
+    },{rootMargin:'480px 0px'});
+    loader.observe(view);
+  } else photo('WebGL unavailable · Still from the lift');
   toggle.onclick=()=>{
     shapes=!shapes;
     toggle.setAttribute('aria-pressed',shapes);
@@ -135,7 +168,7 @@
     if(Object.hasOwn(keys,e.key)){e.preventDefault();orbit(...keys[e.key]);}
   };
   $('arm-model').addEventListener('webglcontextlost',e=>{e.preventDefault();pause();});
-  $('arm-model').addEventListener('webglcontextrestored',()=>{model.restore();redraw();});
+  $('arm-model').addEventListener('webglcontextrestored',()=>{if (window.fr3Meshes) display();});
   document.addEventListener('visibilitychange',()=>{ if(document.hidden) pause(); });
   new IntersectionObserver(([entry])=>{if(!entry.isIntersecting) pause();}).observe(panel);
   panel.hidden=false;

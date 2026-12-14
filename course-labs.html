@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f8fa">
-  <meta name="description" content="Explore four MEAM 5200 experiments with the Franka Panda, from measuring the hand position to comparing RRT and potential-field paths.">
+  <meta name="description" content="Explore four MEAM 5200 experiments with Franka robots, from measuring the hand position to comparing RRT and potential-field paths.">
   <title>Course labs · StrataPose</title>
   <link rel="icon" href="assets/strata.svg">
   <link rel="stylesheet" href="site.css">
@@ -28,11 +28,11 @@
       <div class="lab-cover-copy">
         <p class="cover-context">StrataPose / Course labs</p>
         <h1 id="labs-title"><span>From joint angles</span> <span>to a planned path</span></h1>
-        <p class="cover-intro">Before we asked a Panda to pick up a block, we had to find its hand, guide it along a curve, reach a pose, and steer around obstacles. These four experiments show how.</p>
+        <p class="cover-intro">Before we asked a Franka arm to pick up a block, we had to find its hand, guide it along a curve, reach a pose, and steer around obstacles. These four experiments show how.</p>
         <a class="cover-start" href="#forward-kinematics">Start with the measurements <span aria-hidden="true">↓</span></a>
       </div>
       <figure class="lab-cover-photo">
-        <img src="assets/labs/lab-apparatus.webp" width="960" height="1280" alt="The white Franka Panda in pose A with its fingers pointing down above a marked wooden table.">
+        <img src="assets/labs/lab-apparatus.webp" width="960" height="1280" alt="The white Franka arm in pose A with its fingers pointing down above a marked wooden table.">
         <figcaption><b>Lab 1</b> <span>Measuring the hand in pose A</span><span class="cover-measure"><strong>13.36 <small>mm</small></strong>between the calculated and measured endpoints</span></figcaption>
       </figure>
     </section>
@@ -47,7 +47,7 @@
       <header class="lab-text">
         <p class="folio">Lab 1 <span>Forward kinematics</span></p>
         <h2 id="fk-title">Where is the hand?</h2>
-        <p>Each of the Panda’s seven encoders gives a joint angle. We assigned a coordinate frame to each link and multiplied the transforms along the arm to find the hand relative to the base.</p>
+        <p>Each of the arm’s seven encoders gives a joint angle. We assigned a coordinate frame to each link and multiplied the transforms along the arm to find the hand relative to the base.</p>
         <p>A tape measure gave us an independent check. With the arm still, we measured the point midway between the fingers and compared it with the position calculated from the encoder readings.</p>
         <a class="lab-related" href="index.html#method">See how Robot 4 locates a block</a>
       </header>
@@ -117,7 +117,7 @@
         <p class="folio">Lab 2 <span>Velocity kinematics</span></p>
         <h2 id="velocity-title">Can the hand follow a curve?</h2>
         <p>The Jacobian maps joint speeds to the hand’s linear and angular velocity. We used its inverse in a least-squares sense to turn a desired hand velocity into seven joint speeds as the target moved.</p>
-        <p>We ran each path once per setting in Gazebo and once on the physical Panda. Position control follows the moving point. Pose control also tries to hold the hand’s orientation.</p>
+        <p>We ran each path once per setting in Gazebo and once on Robot 1, a Franka Research 3. Position control follows the moving point. Pose control also tries to hold the hand’s orientation.</p>
         <p>On the position-only ellipse, the physical arm entered the tracking phase about 44 mm from the requested starting point. The trace shows how much of the loop it recovered.</p>
       </header>
       <div class="experiment" data-experiment="velocity">
@@ -383,7 +383,7 @@
         <a class="lab-related" href="index.html#release-motion">Watch Robot 4’s first release</a>
       </div>
     </aside>
-    <footer class="lab-footer"><a href="index.html">StrataPose project</a><a href="index.html#tower">Six layers in Gazebo</a><a href="#overview">Back to top <span aria-hidden="true">↑</span></a></footer>
+    <footer class="lab-footer"><a href="index.html">StrataPose project</a><a href="index.html#tower">Block paths in Gazebo</a><a href="#overview">Back to top <span aria-hidden="true">↑</span></a></footer>
   </main>
 </body>
 </html>
