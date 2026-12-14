@@ -120,16 +120,28 @@
     }
   }
   if (model.available) {
-    const loader = new IntersectionObserver(([e])=>{
-      if(!e.isIntersecting) return;
+    // Ignore a sliver of the viewer while the opening video controls settle.
+    const loader = new IntersectionObserver(entries => {
+      if (entries.some(e => e.intersectionRatio >= .08)) loadMesh();
+    },{threshold:.08});
+    function loadMesh() {
+      if (panel.dataset.model) return;
+      panel.dataset.model='loading';
       loader.disconnect();
+      window.removeEventListener('hashchange',followModelLink);
       const asset = document.createElement('script');
       asset.src='assets/fr3.js';
+      asset.fetchPriority='high';
       asset.onload=display;
       asset.onerror=()=>photo('Model unavailable · Still from the lift');
       document.head.append(asset);
-    },{rootMargin:'480px 0px'});
+    }
+    function followModelLink() {
+      if (location.hash === '#team') loadMesh();
+    }
     loader.observe(view);
+    window.addEventListener('hashchange',followModelLink);
+    followModelLink();
   } else photo('WebGL unavailable · Still from the lift');
   toggle.onclick=()=>{
     shapes=!shapes;

@@ -28,7 +28,7 @@
       <div class="lab-cover-copy">
         <p class="cover-context">StrataPose / Course labs</p>
         <h1 id="labs-title"><span>From joint angles</span> <span>to a planned path</span></h1>
-        <p class="cover-intro">Before we asked a Franka arm to pick up a block, we had to find its hand, guide it along a curve, reach a pose, and steer around obstacles. These four experiments show how.</p>
+        <p class="cover-intro">A wrist camera can see a block. What does the arm need to know to reach it? I started by checking the position of the hand with a tape measure and ended by comparing two ways to plan a route.</p>
         <a class="cover-start" href="#forward-kinematics">Start with the measurements <span aria-hidden="true">↓</span></a>
       </div>
       <figure class="lab-cover-photo">
@@ -47,9 +47,9 @@
       <header class="lab-text">
         <p class="folio">Lab 1 <span>Forward kinematics</span></p>
         <h2 id="fk-title">Where is the hand?</h2>
-        <p>Each of the arm’s seven encoders gives a joint angle. We assigned a coordinate frame to each link and multiplied the transforms along the arm to find the hand relative to the base.</p>
-        <p>A tape measure gave us an independent check. With the arm still, we measured the point midway between the fingers and compared it with the position calculated from the encoder readings.</p>
-        <a class="lab-related" href="index.html#method">See how Robot 4 locates a block</a>
+        <p>Each of the arm’s seven encoders gives a joint angle. I assigned a coordinate frame to each link, then multiplied the transforms along the arm to locate the hand relative to the base.</p>
+        <p>With the arm still, I measured the point midway between the fingers. The gap between that reading and my calculation was a useful check before trusting the same calculation to locate a wrist camera.</p>
+        <a class="lab-related" href="index.html#team">Replay 530 measured poses on the FR3</a>
       </header>
       <div class="experiment" data-experiment="fk">
         <h3>Four poses on the lab bench</h3>
@@ -108,7 +108,7 @@
             <tr><th scope="row">Z</th><td>768.7</td><td>755.6</td></tr>
           </tbody></table>
         </div>
-        <p class="figure-note">The base frame starts where the first joint axis meets the mounting plane. We converted tape readings from inches. Across four poses the root-mean-square (RMS) distance was 12.28 mm.</p>
+        <p class="figure-note">The base frame starts where the first joint axis meets the mounting plane. I converted tape readings from inches. Across four poses the root-mean-square (RMS) distance was 12.28 mm.</p>
       </div>
     </section>
 
@@ -116,9 +116,10 @@
       <header class="lab-text">
         <p class="folio">Lab 2 <span>Velocity kinematics</span></p>
         <h2 id="velocity-title">Can the hand follow a curve?</h2>
-        <p>The Jacobian maps joint speeds to the hand’s linear and angular velocity. We used its inverse in a least-squares sense to turn a desired hand velocity into seven joint speeds as the target moved.</p>
-        <p>We ran each path once per setting in Gazebo and once on Robot 1, a Franka Research 3. Position control follows the moving point. Pose control also tries to hold the hand’s orientation.</p>
+        <p>The Jacobian maps joint speeds to the hand’s linear and angular velocity. At each point on the curve, I solved for seven joint speeds that best matched the requested hand velocity.</p>
+        <p>I ran each path once per setting in Gazebo and once on Robot 1, a Franka Research 3. Position control follows the moving point. Pose control also tries to hold the hand’s orientation.</p>
         <p>On the position-only ellipse, the physical arm entered the tracking phase about 44 mm from the requested starting point. The trace shows how much of the loop it recovered.</p>
+        <a class="lab-related" href="index.html#gazebo">See how the controller times a moving pick</a>
       </header>
       <div class="experiment" data-experiment="velocity">
         <h3>Reference and measured paths</h3>
@@ -183,7 +184,7 @@
       <header class="lab-text">
         <p class="folio">Lab 3 <span>Inverse kinematics</span></p>
         <h2 id="ik-title">Which joint angles reach the target?</h2>
-        <p>We gave two solvers the same starting configuration and the same hand pose. The pseudoinverse uses the Jacobian to solve for a correction. The transpose takes a scaled step along the pose-error gradient. Each repeats until the candidate meets the pose tolerances.</p>
+        <p>I gave two solvers the same starting configuration and the same hand pose. The pseudoinverse uses the Jacobian to solve for a correction. The transpose takes a scaled step along the pose-error gradient. Each repeats until the candidate meets the pose tolerances.</p>
         <p>A six-dimensional hand pose leaves a seven-joint arm a spare degree of freedom at a regular configuration. A secondary joint-centering task can use that freedom to keep joints nearer the middle of their ranges.</p>
         <a class="lab-related" href="index.html#method">Follow the final grasp approach</a>
       </header>
@@ -282,7 +283,7 @@
             <tr><th scope="row">Position error</th><td>0.26 mm</td><td>0.23 mm</td></tr>
           </tbody></table>
         </div>
-        <p class="figure-note">Both solvers reached all five targets on Robot 1. Solve time measures elapsed time inside the solver. After each move, we used settled joint feedback to calculate the hand’s position error.</p>
+        <p class="figure-note">Both solvers reached all five targets on Robot 1. Solve time measures elapsed time inside the solver. After each move, I used settled joint feedback to calculate the hand’s position error.</p>
       </div>
     </section>
 
@@ -290,9 +291,10 @@
       <header class="lab-text">
         <p class="folio">Lab 4 <span>Motion planning</span></p>
         <h2 id="plan-title">Which route clears the obstacles?</h2>
-        <p>A clear start and goal can still put a wall in the elbow’s path. We planned in seven-dimensional joint space and checked the arm’s links, gripper, and camera along each move.</p>
-        <p>A rapidly-exploring random tree (RRT) samples configurations and extends a collision-free branch toward each sample. Our artificial potential field draws the arm toward the goal and repels it from nearby obstacles. A random walk helps it leave a local minimum.</p>
+        <p>A clear start and goal can still put a wall in the elbow’s path. I planned in seven-dimensional joint space and checked the arm’s links, gripper, and camera along each move.</p>
+        <p>A rapidly-exploring random tree (RRT) samples configurations and extends a collision-free branch toward each sample. The artificial potential field draws the arm toward the goal and repels it from nearby obstacles. A random walk helps it leave a local minimum.</p>
         <p>Across six maps, the field found 60 of 60 paths and RRT found 55 of 60. All five timeouts came on Map 2, where RRT spent its full 30 s budget searching for a way through two parallel walls.</p>
+        <a class="lab-related" href="index.html#team">Inspect the FR3 collision shapes</a>
       </header>
       <div class="experiment" data-experiment="planning">
         <h3>Compare the six benchmark maps</h3>
@@ -370,7 +372,7 @@
           <figcaption><h3>Two paths around the same plate</h3>
             <p>These are the end-effector paths from one saved plan per method on Map 1, both with seed 0. The side view collapses depth, so a path can appear to cross the plate when the hand passes in front of it or behind it.</p>
             <ul class="plot-key" aria-label="Planner legend"><li><i class="key-pf"></i>Potential field</li><li><i class="key-rrt"></i>RRT</li></ul>
-            <p>Separately, we replayed 20 selected paths across the six maps in Gazebo. All 20 reached the goal with the arm clear of the obstacles.</p>
+            <p>Separately, I replayed 20 selected paths across the six maps in Gazebo. All 20 reached the goal with the arm clear of the obstacles.</p>
           </figcaption>
           <img class="plot-image" width="854" height="681" loading="lazy" src="assets/labs/planned-paths-map1.webp" alt="Base-frame X–Z side view of two planned routes from above the horizontal plate down to the goal. Solid teal is the potential field and dashed brown is RRT.">
         </figure></div>
@@ -379,7 +381,7 @@
     <aside class="lab-return" aria-label="Continue to the final project">
       <img src="assets/method/first-lift.webp" width="1024" height="768" loading="lazy" alt="Robot 4 holding a tagged cube above its original support.">
       <div><h2>Back at the blue platform</h2>
-        <p>Robot 4 used the arm’s pose and the wrist camera to place a detected block in base coordinates. Its grasp controller used a damped least-squares IK solver to approach the target. The side camera and finger-spacing record then show what happened during release.</p>
+        <p>I used forward kinematics to express a block’s camera pose in the robot base frame, then damped least-squares IK to reach the grasp. The obstacle maps taught me to check the entire arm along the path. Once the arm arrived, I still needed the side camera and the finger readings to tell whether the block had actually left the gripper.</p>
         <a class="lab-related" href="index.html#release-motion">Watch Robot 4’s first release</a>
       </div>
     </aside>

@@ -185,7 +185,7 @@
   .study .hero-film > figcaption { padding-top: 11px; display: grid; grid-template-columns: 1fr auto; }
   .study .hero-film > figcaption span { grid-column: 1 / -1; grid-row: 2; }
   .study .kicker { font-size: .67rem; gap: 4px 9px; letter-spacing: .065em; }
-  .study #release { padding-top: 26px; }
+  .study #team { padding-top: 26px; }
   .study #tower .chapter-intro { margin-bottom: 17px; }
   .kicker span::before { margin-right: 9px; }
   .study .chapter-intro p:not(.kicker) { font-size: .975rem; }

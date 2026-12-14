@@ -11,7 +11,12 @@ How long does it take the fingers to open? At one hundred fourteen seconds, the 
 
 On screen, the side camera, sampled wrist images and measured finger gap share the competition clock. The first open request occurs at 114.08 seconds. The fingers have opened by at least 2 mm at 138.01 seconds, 23.93 seconds later. The side view is aligned to arm motion to about one second.
 
-00:39  How high did the simulated tower stand?
-This Gazebo view uses arm and block positions recorded during an earlier run. Four layers stood at three minutes. Two more cubes from the turntable brought the stack to six at five minutes. Back in the lab, the next challenge is landing the first cube where it can support the second.
+00:39  How did the arm intercept a moving cube?
+This Gazebo view uses arm and block positions recorded during an earlier run.
 
-On screen, the fixed-camera film shows the start of a recorded blue-side Gazebo run. A diagram reconstructs its standing layers at the two deadlines. Four static blocks stand at 180 seconds. At 300 seconds two turntable blocks stand above them. The film returns to the real platform with the two cubes side by side.
+On screen, an accelerated replay of the November 29 simulation shows the gripper reach toward the turntable and carry a yellow cube back to the stack.
+
+00:45  What happened after release?
+Back in the lab, the next challenge is landing the first cube where it can support the second.
+
+On screen, the red-side rehearsal on December 12 ends with the cube on the table below the platform. From 00:51 onward the film is silent. On December 13 the cube remains on the platform as the fingers rise. The last frame compares these two separate recordings side by side.

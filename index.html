@@ -56,8 +56,8 @@
           <p class="subtitle">Vision-guided pick and place with a Franka Research 3.</p>
           <p class="hero-story">I built a controller that locates each block with a wrist camera, plans a grasp and checks the arm’s path for collisions.</p>
           <div class="hero-links">
-            <a class="primary release-link" href="#release">Replay the release</a>
-            <a class="role-link" href="#team">Inspect the FR3 <span aria-hidden="true">↓</span></a>
+            <a class="primary role-link" href="#team">Explore the FR3 in 3D</a>
+            <a class="release-link" href="#release">Replay the release <span aria-hidden="true">↓</span></a>
           </div>
         </div>
         <figure class="hero-film">
@@ -85,10 +85,10 @@
         </div>
         <div class="chapters-inner">
           <a href="#overview" aria-current="location">Overview</a>
+          <a href="#team">Franka in 3D</a>
           <a href="#release">Gripper replay</a>
           <a href="#landings">Two outcomes</a>
           <a href="#method">How it works</a>
-          <a href="#team">Franka in 3D</a>
           <a href="#hardware">Lab measurements</a>
           <a href="#field">Wrist camera</a>
           <a href="#film">Project film</a>
@@ -101,6 +101,66 @@
       </nav>
 
       <div class="chapters-content">
+      <section id="team" class="chapter" aria-labelledby="team-heading">
+        <div class="chapter-intro">
+          <p class="kicker">System design <span><a href="https://zilangchen.github.io/">Zilang Chen</a></span></p>
+          <h2 id="team-heading">How the FR3 carries a block</h2>
+          <p>Drag to rotate Robot 4. Scrub through the lift to see how all seven joints move together as the hand carries the cube toward the platform.</p>
+        </div>
+        <div id="arm-explorer" hidden>
+          <div class="arm-view">
+            <img id="arm-still" hidden loading="lazy" src="assets/method/first-lift.webp" width="1024" height="768" alt="Still from Robot 4 lifting a tagged cube">
+            <div class="arm-tools" hidden role="group" aria-label="View controls">
+              <button type="button" id="geometry" aria-pressed="false">Collision shapes</button>
+              <button type="button" id="zoom-out" aria-label="Zoom out" title="Zoom out">−</button>
+              <button type="button" id="zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
+              <button type="button" id="reset-view" aria-label="Reset 3D view" title="Reset view">↺</button>
+            </div>
+            <div class="viewport" tabindex="0" role="group" aria-label="Robot 4 arm. Drag or use arrow keys to orbit. Use plus and minus to zoom. Home resets the view.">
+              <canvas id="arm-floor" aria-hidden="true"></canvas>
+              <canvas id="arm-model" aria-hidden="true"></canvas>
+            </div>
+            <div id="mesh-status" class="arm-hint" role="status">Loading the FR3 model…</div>
+            <label class="trace-control"><input type="checkbox" id="show-trace">Hand path</label>
+            <div class="arm-scale">100 mm</div>
+          </div>
+          <div class="arm-inspector">
+            <div class="arm-head"><h3>First transfer</h3><span>FR3 · Robot 4</span></div>
+            <div class="arm-steps" role="group" aria-label="Jump to a recorded phase">
+              <button type="button" data-pose="0">Lift</button>
+              <button type="button" data-pose="189">Carry</button>
+              <button type="button" data-pose="407">Lower</button>
+            </div>
+            <p id="arm-caption"></p>
+            <div class="tcp"><span>Hand height</span><strong id="arm-height"></strong></div>
+            <div class="joint-head">Joint angles <span>degrees</span></div>
+            <ol class="joint-list" aria-label="Seven measured joint angles"></ol>
+          </div>
+          <div class="arm-transport">
+            <button type="button" id="arm-play" aria-label="Play from the start"><span class="play-icon" aria-hidden="true"></span></button>
+            <div class="arm-scrub">
+              <label for="arm-time" class="sr-only">Robot 4 time in seconds</label>
+              <input type="range" id="arm-time" step="0.001">
+              <div><span>43.33 s</span><span>63.08 s</span></div>
+            </div>
+            <output id="arm-clock" for="arm-time" aria-live="off"></output>
+            <button type="button" id="arm-speed" aria-label="Change playback speed">2×</button>
+          </div>
+        </div>
+        <noscript><p>Enable JavaScript to rotate the FR3 and replay its joint readings. You can also <a href="assets/hero.mp4">watch the recorded lift</a>.</p></noscript>
+        <p class="arm-note" id="arm-note">I used inverse kinematics to plan the grasp and forward kinematics to reconstruct this lift. The hand rose from 275 to 425 mm. At the center, the arm lowered the cube, then lifted it again without letting go. <a class="text-link" href="#release">Watch the release</a>.</p>
+        <details class="fold technical"><summary>What the model shows</summary>
+          <p>I converted 530 sets of seven measured joint angles to hand positions using forward kinematics. The clock starts when the trial begins. Each pose holds until the next sample, including two gaps of 1.22 and 0.30 seconds. Heights are relative to the robot base.</p>
+          <p>The cube shows the modeled grasp. Select Hand path to trace the measured motion in blue. The collision view shows the link capsules and hand boxes from my final checker on this earlier trajectory. It omits the camera and surroundings, so it cannot establish clearance for this run.</p>
+          <p>I used the <a href="https://github.com/frankarobotics/franka_description/tree/7aeeddc449edf8d62b594f9e36a81da53e7796f9">FR3 and Franka Hand meshes from Franka Robotics</a> with the measured joint angles. The model omits the lab’s camera bracket and cables. The fingers are drawn around a 50 mm cube. <a href="assets/fr3-notices.txt">Model credits and licenses</a></p>
+          <p>For a new grasp I tried the previous solution first, then other joint configurations. I checked the motion against nearby blocks, platforms and a plane 200 mm above the base. <a class="text-link" href="course-labs.html#inverse-kinematics">Compare the IK solvers in Lab 3</a>.</p>
+        </details>
+        <details class="fold technical"><summary>Perception, planning and testing</summary>
+          <p>I calibrated the camera across views, estimated poses from the block tags and checked space for both fingers. For moving targets, I fit a circle to successive detections and used the latest observation to time the intercept.</p>
+          <p>I planned the pickup order, checked the tower before each placement and added recovery steps for interrupted attempts. I ran automated tests in ROS Noetic and Gazebo 11. In a separate static benchmark, the arm stacked four blocks in under 80 seconds in each of five cold starts with the same layout.</p>
+        </details>
+      </section>
+
       <section id="release" class="release-section" aria-labelledby="release-heading">
         <p class="kicker">Robot 4 <span>Gripper replay</span></p>
         <div class="section-intro">
@@ -216,65 +276,6 @@
         <p class="method-course-link">To see how joint angles locate the wrist before a grasp, explore the <a class="text-link" href="course-labs.html#forward-kinematics">forward kinematics lab</a>.</p>
       </section>
 
-      <section id="team" class="chapter" aria-labelledby="team-heading">
-        <div class="chapter-intro">
-          <p class="kicker">System design <span><a href="https://zilangchen.github.io/">Zilang Chen</a></span></p>
-          <h2 id="team-heading">How the FR3 carries a block</h2>
-          <p>I used inverse kinematics to turn a grasp pose into seven joint angles. Drag to rotate the FR3 and follow its elbow. Switch to collision shapes to see what the planner checks.</p>
-        </div>
-        <div id="arm-explorer" hidden>
-          <div class="arm-view">
-            <img id="arm-still" hidden loading="lazy" src="assets/method/first-lift.webp" width="1024" height="768" alt="Still from Robot 4 lifting a tagged cube">
-            <div class="arm-tools" hidden role="group" aria-label="View controls">
-              <button type="button" id="geometry" aria-pressed="false">Collision shapes</button>
-              <button type="button" id="zoom-out" aria-label="Zoom out" title="Zoom out">−</button>
-              <button type="button" id="zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
-              <button type="button" id="reset-view" aria-label="Reset 3D view" title="Reset view">↺</button>
-            </div>
-            <div class="viewport" tabindex="0" role="group" aria-label="Robot 4 arm. Drag or use arrow keys to orbit. Use plus and minus to zoom. Home resets the view.">
-              <canvas id="arm-floor" aria-hidden="true"></canvas>
-              <canvas id="arm-model" aria-hidden="true"></canvas>
-            </div>
-            <div id="mesh-status" class="arm-hint" role="status">Loading the FR3 model…</div>
-            <label class="trace-control"><input type="checkbox" id="show-trace">Hand path</label>
-            <div class="arm-scale">100 mm</div>
-          </div>
-          <div class="arm-inspector">
-            <div class="arm-head"><h3>First transfer</h3><span>FR3 · Robot 4</span></div>
-            <div class="arm-steps" role="group" aria-label="Jump to a recorded phase">
-              <button type="button" data-pose="0">Lift</button>
-              <button type="button" data-pose="189">Carry</button>
-              <button type="button" data-pose="407">Lower</button>
-            </div>
-            <p id="arm-caption"></p>
-            <div class="tcp"><span>Hand height</span><strong id="arm-height"></strong></div>
-            <div class="joint-head">Joint angles <span>degrees</span></div>
-            <ol class="joint-list" aria-label="Seven measured joint angles"></ol>
-          </div>
-          <div class="arm-transport">
-            <button type="button" id="arm-play" aria-label="Play from the start"><span class="play-icon" aria-hidden="true"></span></button>
-            <div class="arm-scrub">
-              <label for="arm-time" class="sr-only">Robot 4 time in seconds</label>
-              <input type="range" id="arm-time" step="0.001">
-              <div><span>43.33 s</span><span>63.08 s</span></div>
-            </div>
-            <output id="arm-clock" for="arm-time" aria-live="off"></output>
-            <button type="button" id="arm-speed" aria-label="Change playback speed">2×</button>
-          </div>
-        </div>
-        <p class="arm-note" id="arm-note">I reconstructed this lift from Robot 4’s joint readings. The hand rose from 275 to 425 mm before the first descent. The arm lifted the cube back up from the center and eventually released it at the side. <a class="text-link" href="#release">Watch the release</a>.</p>
-        <details class="fold technical"><summary>How I reconstructed the motion</summary>
-          <p>I converted 530 sets of seven joint angles to hand positions using forward kinematics. The clock starts when the trial begins. Each pose holds until the next sample, including two gaps of 1.22 and 0.30 seconds. Heights are relative to the robot base.</p>
-          <p>The cube shows the modeled grasp. Select Hand path to trace the measured motion in blue. The collision view shows the link capsules and hand boxes from my final checker on this earlier trajectory. It omits the camera and surroundings, so it cannot establish clearance for this run.</p>
-          <p>I used the <a href="https://github.com/frankarobotics/franka_description/tree/7aeeddc449edf8d62b594f9e36a81da53e7796f9">FR3 and Franka Hand meshes from Franka Robotics</a> with the measured joint angles. The model omits the lab’s camera bracket and cables. The fingers are drawn around a 50 mm cube. <a href="assets/fr3-notices.txt">Model credits and licenses</a></p>
-          <p>For a new grasp I tried the previous solution first, then other joint configurations. I checked the motion against nearby blocks, platforms and a plane 200 mm above the base. <a class="text-link" href="course-labs.html#inverse-kinematics">Compare the IK solvers in Lab 3</a>.</p>
-        </details>
-        <details class="fold technical"><summary>Perception, planning and testing</summary>
-          <p>I calibrated the camera across views, estimated poses from the block tags and checked space for both fingers. For moving targets, I fit a circle to successive detections and used the latest observation to time the intercept.</p>
-          <p>I planned the pickup order, checked the tower before each placement and added recovery steps for interrupted attempts. I ran automated tests in ROS Noetic and Gazebo 11. In a separate static benchmark, the arm stacked four blocks in under 80 seconds in each of five cold starts with the same layout.</p>
-        </details>
-      </section>
-
       <section id="hardware" class="chapter hardware" aria-labelledby="hardware-heading">
         <div class="chapter-intro">
           <p class="kicker">Hardware <span>Blue station · Nov 30</span></p>
@@ -327,7 +328,11 @@
       </section>
 
       <section id="film" class="chapter" aria-labelledby="film-heading">
-        <div class="chapter-intro"><p class="kicker">Project film <span>Robot 4 and blue-side Gazebo</span></p><h2 id="film-heading">The project in a minute</h2><p>Follow the two lab placements, then see how the simulated tower grew. Play an answer or open the recording behind it.</p></div>
+        <div class="chapter-intro">
+          <p class="kicker">Project film <span>60 seconds</span></p>
+          <h2 id="film-heading">From the wrist camera to the landing</h2>
+          <p>Watch the two placements on Robot 4, a moving pick in Gazebo and two landings on the red side. Each chapter links to the recording or data behind it.</p>
+        </div>
         <div class="feature-film">
           <video id="project-film" src="assets/film/stratapose.mp4" poster="assets/film/poster.jpg" playsinline preload="metadata" controls aria-label="StrataPose project film with English narration and captions">
           </video>
@@ -343,8 +348,12 @@
                 <a class="film-evidence" href="#release-motion">Inspect the opening at 138.01 s <span aria-hidden="true">→</span></a>
               </li>
               <li id="film-tower">
-                <a class="film-question" href="assets/film/stratapose.mp4#t=39" data-film-time="39"><time datetime="PT39S">0:39</time><span>How high did the simulated tower stand?</span></a>
-                <a class="film-evidence" href="#gazebo-180">Inspect the tower at 180 s <span aria-hidden="true">→</span></a>
+                <a class="film-question" href="assets/film/stratapose.mp4#t=39" data-film-time="39"><time datetime="PT39S">0:39</time><span>How did the arm intercept a moving cube?</span></a>
+                <a class="film-evidence" href="#gazebo-180">Start the Gazebo replay at 180 s <span aria-hidden="true">→</span></a>
+              </li>
+              <li id="film-landings">
+                <a class="film-question" href="assets/film/stratapose.mp4#t=45" data-film-time="45"><time datetime="PT45S">0:45</time><span>What happened after release?</span></a>
+                <a class="film-evidence" href="#landings">Compare the two landings <span aria-hidden="true">→</span></a>
               </li>
             </ol>
             <p class="film-resources"><a class="text-link" href="assets/film/transcript.txt">Read the transcript</a><a class="text-link" href="assets/film/captions.en.vtt" download>English subtitles</a></p>
@@ -369,6 +378,7 @@
         <details class="fold"><summary>November 30 · An open request while the close was still active</summary><p>The first loaded close kept trying to reach nearly zero width around the cube for about 110 seconds. The first open request was canceled. After a retry, finger spacing increased at 138.01 s and the controller recorded release at 138.21 s. A later change stopped the outstanding goal before opening. The newer trials used a different robot, so they cannot isolate the effect of this change.</p></details>
         <details class="fold"><summary>December 9 · Checking the goal after the fingers open</summary><p>On Robot 1, two attempts cleared the jaw threshold within a second of the open command. In only one did the wrist camera locate the cube again. <a href="#field">Compare both trials.</a></p></details>
         <details class="fold"><summary>December 10 · Measuring the stack from simulated poses</summary><p>The fourth layer was a long block from the static platform. The last two cubes came from the turntable. <a href="#tower">Trace their paths.</a></p></details>
+        <details class="fold"><summary>December 12 · A moving target and a misplaced platform</summary><p>In Gazebo, I shifted the controller’s estimates of both platforms. The arm still placed the fourth block, with just under five seconds left before the three-minute checkpoint. <a href="#offset-trials">Compare the two runs.</a></p></details>
         <details class="fold"><summary>December 12–13 · Looking past the release</summary><p>Once the gripper opens, the finger spacing tells me very little about where the cube lands. <a href="#landings">Compare the two red-side recordings.</a></p></details>
       </section>
 
@@ -424,9 +434,9 @@
         <details class="fold"><summary>How the arm catches a moving cube</summary><p>The controller estimates a cube’s angular motion from at least three time-stamped sightings. It predicts where that cube will enter a reachable arc, then times the descent and finger closure. In this simulated round, two turntable cubes supplied the fifth and sixth layers.</p></details>
         <div class="sim-comparison">
           <h3>Two routines on the December 1 build</h3>
-          <p>On December 1 the blue station ran two different routines with revision <code>3aaf87a</code>.</p>
+          <p>I ran both routines on the blue station with revision <code>3aaf87a</code>.</p>
           <div class="comparison-rows">
-            <div><strong>Static demonstration</strong><p>The four-block demonstration placed all four static blocks.</p></div>
+            <div><strong>Static demonstration</strong><p>The shorter routine placed all four blocks from the fixed platform.</p></div>
             <div><strong>Full competition routine</strong><p>The arm kept its first cube in the gripper during the placement recovery. Zero layers stood on the goal at both 180 and 300 seconds.</p></div>
           </div>
         </div>
@@ -489,19 +499,52 @@
           <p>Each millimeter of center height above the goal earns 10 points for a static cube and 20 for a turntable cube. The long static block on layer four also earns 20 per millimeter. The last two cubes alone contribute 10,159 of the 16,000 points after rounding.</p>
           <p>The controller estimated 16,002 from ideal layer heights. I used measured centers and rounded once after summing all six contributions. <a href="#reproduce">Check the calculation.</a></p>
         </details>
+        <article class="offset-trials" id="offset-trials" aria-labelledby="offset-heading">
+          <p class="kicker">Gazebo <span>Final controller · Dec 12</span></p>
+          <h3 id="offset-heading">What if the platform estimate is wrong?</h3>
+          <p>In a separate test, I gave the controller the wrong starting positions for both platforms. I enabled two extra camera views to refine those estimates. The fourth block left the gripper at 175.1 s, just under five seconds before the checkpoint.</p>
+          <figure class="release-times">
+            <figcaption>Block releases <span>Elapsed time in seconds</span></figcaption>
+            <div class="trial-row default">
+              <strong>Default layout</strong>
+              <ol aria-label="Default layout, time of each release">
+                <li style="--at:14.1220%"><span>42</span><span class="sr-only"> seconds</span></li>
+                <li style="--at:27.8893%"><span>84</span><span class="sr-only"> seconds</span></li>
+                <li style="--at:41.6553%"><span>125</span><span class="sr-only"> seconds</span></li>
+                <li style="--at:55.5247%"><span>167</span><span class="sr-only"> seconds</span></li>
+              </ol>
+            </div>
+            <div class="trial-row shifted">
+              <strong>Shifted estimates</strong>
+              <ol aria-label="Shifted estimates, time of each release">
+                <li style="--at:16.9350%"><span>51</span><span class="sr-only"> seconds</span></li>
+                <li style="--at:30.7663%"><span>92</span><span class="sr-only"> seconds</span></li>
+                <li style="--at:44.5023%"><span>134</span><span class="sr-only"> seconds</span></li>
+                <li style="--at:58.3677%"><span>175</span><span class="sr-only"> seconds</span></li>
+                <li style="--at:84.5347%"><span>254</span><span class="sr-only"> seconds</span></li>
+              </ol>
+            </div>
+            <div class="trial-axis" aria-hidden="true"><span>0</span><strong>180 s</strong><span>300 s</span></div>
+          </figure>
+          <p>Both runs had four supported blocks at 180 s. In the shifted run, the arm also caught a moving cube and released it at 253.6 s. The turntable stayed still in the default run.</p>
+          <details class="fold"><summary>What changed between runs?</summary>
+            <p>I ran each configuration once in Gazebo with the final controller and no opponent. In the shifted run, I offset both estimates by −120 mm in x and +80 mm in y, underestimated the surface height by 10 mm and enabled tracking. The layouts and settings differed, so the timing gap cannot be attributed to the position error alone.</p>
+            <p>Each dot marks one release, rounded to the nearest second. For these trials, I checked the support chain back to the platform at 180 and 300 seconds. The default run held four blocks at both checks. The shifted run held four and then five. The December 10 replay above uses an earlier build.</p>
+          </details>
+        </article>
       </section>
 
       <section id="course-labs" class="chapter" aria-labelledby="course-labs-heading">
         <div class="chapter-intro">
           <p class="kicker">MEAM 5200 <span>Four experiments</span></p>
           <h2 id="course-labs-heading"><a class="labs-heading-link" href="course-labs.html">Course labs <span aria-hidden="true">→</span></a></h2>
-          <p>Four MEAM 5200 experiments follow the Franka arm from a wrist-pose calculation to a path around obstacles.</p>
+          <p>The FR3 replay starts with seven measured angles and finds the position of the hand. Planning a grasp runs that calculation in reverse. These four experiments show what I learned along the way.</p>
         </div>
         <ul class="labs-index">
-          <li><a href="course-labs.html#forward-kinematics"><strong>Forward kinematics</strong><span>Check four predicted hand positions against a tape measure.</span></a></li>
-          <li><a href="course-labs.html#velocity-kinematics"><strong>Velocity kinematics</strong><span>Compare the same figure eight in Gazebo and on Robot 1.</span></a></li>
-          <li><a href="course-labs.html#inverse-kinematics"><strong>Inverse kinematics</strong><span>Compare the Jacobian pseudoinverse and transpose across five recorded targets.</span></a></li>
-          <li><a href="course-labs.html#motion-planning"><strong>Motion planning</strong><span>See how RRT and potential fields fare on six obstacle maps.</span></a></li>
+          <li><a href="course-labs.html#forward-kinematics"><strong>Forward kinematics</strong><span>How closely did the calculated hand position match a tape measure?</span></a></li>
+          <li><a href="course-labs.html#velocity-kinematics"><strong>Velocity kinematics</strong><span>See where Robot 1 drifted from a curve that it tracked in Gazebo.</span></a></li>
+          <li><a href="course-labs.html#inverse-kinematics"><strong>Inverse kinematics</strong><span>Two solvers reached all five targets. Compare how long each took.</span></a></li>
+          <li><a href="course-labs.html#motion-planning"><strong>Motion planning</strong><span>Find the narrow passage that accounted for all five RRT timeouts.</span></a></li>
         </ul>
       </section>
 
