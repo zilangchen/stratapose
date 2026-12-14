@@ -5,8 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f8fa">
   <meta name="description" content="Explore autonomous block stacking with a Franka Panda. Replay a real gripper release, inspect a six-layer Gazebo tower and try four robotics labs.">
+  <meta name="author" content="Zilang Chen">
   <meta property="og:title" content="StrataPose · Block stacking with a Franka Panda">
-  <meta property="og:description" content="From wrist-camera detections to a six-layer tower in Gazebo. An interactive robotics project by Penn Engineering’s MEAM 5200 Team 5.">
+  <meta property="og:description" content="Zilang Chen’s vision-guided manipulation project. Move a Franka Panda through a recorded lift and compare real placements with a simulated tower.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://zilangchen.github.io/stratapose/assets/hero.jpg">
   <meta property="og:image:alt" content="Robot 4 lifting a tagged cube over the blue station">
@@ -17,6 +18,10 @@
   <link rel="stylesheet" href="project.css">
   <link rel="stylesheet" href="study.css">
   <link rel="stylesheet" href="tower.css">
+  <link rel="stylesheet" href="portfolio.css">
+  <script defer src="assets/lift.js"></script>
+  <script defer src="arm-view.js"></script>
+  <script defer src="explorer.js"></script>
   <script defer src="preview-position.js"></script>
   <script defer src="assets/replay-data.js"></script>
   <script defer src="assets/gazebo/blue-run.js"></script>
@@ -35,9 +40,9 @@
       </a>
       <span class="course">MEAM 5200</span>
       <nav class="mast-links" aria-label="Project shortcuts">
-        <a href="#film"><span class="play-icon" aria-hidden="true"></span> Project film</a>
+        <a href="#film"><span class="play-icon" aria-hidden="true"></span><span class="film-long">Project film</span><span class="film-short">Film</span></a>
         <a href="course-labs.html">Course labs</a>
-        <a href="https://zilangchen.github.io/" class="portfolio">Zilang Chen <span aria-hidden="true">↗</span></a>
+        <a href="https://zilangchen.github.io/" class="portfolio">Portfolio <span aria-hidden="true">↗</span></a>
       </nav>
     </div>
   </header>
@@ -46,14 +51,14 @@
     <div class="opening">
       <section id="overview" class="hero" aria-labelledby="project-title">
         <div class="hero-copy">
-          <p class="hero-meta"><img src="assets/strata.svg" alt="" width="36" height="36"><b>MEAM 5200 · </b>Team 5 <span>·</span> Fall 2026</p>
+          <div class="hero-meta"><img src="assets/strata.svg" width="34" height="34" alt=""><a href="https://zilangchen.github.io/">Zilang Chen</a><span>Fall 2026</span></div>
           <h1 id="project-title">StrataPose</h1>
-          <p class="subtitle">Wrist-camera guidance for block stacking with a Franka Panda.</p>
+          <p class="subtitle">Vision-guided block stacking with a Franka Panda.</p>
+          <p class="hero-story">I built the software that reads tags on the blocks, plans a grasp and guides the arm around obstacles to the goal.</p>
           <div class="hero-links">
-            <a class="primary" href="#release">Replay a release <span class="down-arrow" aria-hidden="true"></span></a>
-            <a class="tower-link" href="#tower">Explore the tower <span aria-hidden="true">↓</span></a>
+            <a class="primary role-link" href="#team"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M12 2 22 7.5V17L12 22 2 17V7.5ZM2 7.5 12 13 22 7.5M12 13V22"/></svg>Explore in 3D</a>
+            <a class="release-link" href="#release">Replay a release <span aria-hidden="true">↓</span></a>
           </div>
-          <a class="role-link" href="#team"><strong>Zilang Chen’s role <span aria-hidden="true">↘</span></strong><span>Inverse kinematics, collision checking and simulation</span></a>
         </div>
         <figure class="hero-film">
           <div class="film-frame" id="film-frame">
@@ -68,9 +73,23 @@
               <button class="expand" id="film-expand" type="button" aria-label="Full screen for opening film"><span aria-hidden="true">⛶</span></button>
             </div>
           </div>
-          <figcaption><strong>Robot 4 · Nov 30</strong><span>Two cubes land side by side on the blue platform.</span><small>14.2 s edit</small></figcaption>
+          <figcaption><strong>Robot 4</strong><span>Two cubes placed side by side</span><small>Nov 30 · 14 s edit</small></figcaption>
         </figure>
       </section>
+      <nav class="highlights" aria-label="Project highlights">
+        <a href="#hardware">
+          <svg viewBox="0 0 84 54" aria-hidden="true"><g fill="#ecf1fc" stroke="#234ba8" stroke-linejoin="round" stroke-width="1.45"><path d="m4 32 32-16 44 20-32 16z"/><path d="m14 17 12-6 12 6v14l-12 6-12-6zM42 20l12-6 12 6v14l-12 6-12-6z" fill="white"/><path d="m26 23 12-6v14l-12 6zm28 3 12-6v14l-12 6z" fill="#789fff"/><path d="m14 17 12 6m16-3 12 6"/></g></svg>
+          <span><b>Two placements</b>Robot 4 in the lab</span>
+        </a>
+        <a class="tower-link" href="#tower">
+          <svg viewBox="0 0 84 54" aria-hidden="true"><g stroke="#1944a6" stroke-linejoin="round" stroke-width="1.3" fill="#e3edff"><path d="m26 9 15-7 15 7v35l-15 7-15-7z"/><path d="m41 16 15-7v35l-15 7z" fill="#759dff"/><path d="m26 9 15 7 15-7m-30 6 15 7 15-7m-30 6 15 7 15-7m-30 6 15 7 15-7m-30 6 15 7 15-7m-30 6 15 7 15-7" fill="none"/></g></svg>
+          <span><b>Six layers</b>Gazebo development run</span>
+        </a>
+        <a href="#landings">
+          <svg viewBox="0 0 84 54" aria-hidden="true"><g stroke="#234ba8" fill="none" stroke-linejoin="round" stroke-width="1.5"><path d="M8 37h24v10H8zm42 0h24v10H50z" fill="#dbe6ff"/><path stroke-dasharray="3 3" d="M20 34V22C20 0 62 0 62 22"/><path d="m52 20 10-5 10 5v12l-10 5-10-5z" fill="white"/><path d="m62 25 10-5v12l-10 5z" fill="#789fff"/><path d="m52 20 10 5"/></g></svg>
+          <span><b>Where it landed</b>Dec 12 &amp; 13 footage</span>
+        </a>
+      </nav>
     </div>
     <div class="page-grid">
       <nav class="chapters" aria-label="Page sections">
@@ -80,12 +99,13 @@
         </div>
         <div class="chapters-inner">
           <a href="#overview" aria-current="location">Overview</a>
+          <a href="#team">Arm in 3D</a>
           <a href="#tower">Six-layer tower</a>
           <a href="#method">How it works</a>
-          <a href="#team">Engineering team</a>
           <a href="#hardware">Robot 4 results</a>
           <a href="#release">Release replay</a>
           <a href="#field">Robot 1 trials</a>
+          <a href="#landings">Field footage</a>
           <a href="#gazebo">Gazebo replay</a>
           <a href="#film">Project film</a>
           <a href="#course-labs">Course labs</a>
@@ -95,11 +115,67 @@
       </nav>
 
       <div class="chapters-content">
+      <section id="team" class="chapter" aria-labelledby="team-heading">
+        <div class="chapter-intro">
+          <p class="kicker">System design <span><a href="https://zilangchen.github.io/">Zilang Chen</a></span></p>
+          <h2 id="team-heading">From a camera pose to a clear path</h2>
+          <p>I used inverse kinematics to turn a camera measurement into seven joint angles. Even with the fingers in place, the elbow could hit an obstacle. I checked the full path with a simplified model of the arm.</p>
+        </div>
+        <div id="arm-explorer" hidden>
+          <div class="arm-view">
+            <div class="arm-tools" role="group" aria-label="View controls">
+              <button type="button" id="geometry" aria-pressed="false">Collision shapes</button>
+              <button type="button" id="zoom-out" aria-label="Zoom out" title="Zoom out">−</button>
+              <button type="button" id="zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
+              <button type="button" id="reset-view" aria-label="Reset 3D view" title="Reset view">↺</button>
+            </div>
+            <div class="viewport" tabindex="0" role="group" aria-label="Robot 4 arm. Drag or use arrow keys to orbit. Use plus and minus to zoom. Home resets the view.">
+              <canvas id="arm-floor" aria-hidden="true"></canvas>
+              <canvas id="arm-model" aria-hidden="true"></canvas>
+            </div>
+            <div class="arm-hint">Drag to rotate</div>
+            <div class="arm-scale">100 mm</div>
+          </div>
+          <div class="arm-inspector">
+            <div class="arm-head"><h3>First transfer</h3><span>Robot 4 · Nov 30</span></div>
+            <div class="arm-steps" role="group" aria-label="Jump to a recorded phase">
+              <button type="button" data-pose="0">Lift</button>
+              <button type="button" data-pose="189">Carry</button>
+              <button type="button" data-pose="407">Lower</button>
+            </div>
+            <p id="arm-caption"></p>
+            <div class="tcp"><span>Hand height</span><strong id="arm-height"></strong></div>
+            <div class="joint-head">Joint angles <span>degrees</span></div>
+            <ol class="joint-list" aria-label="Seven measured joint angles"></ol>
+          </div>
+          <div class="arm-transport">
+            <button type="button" id="arm-play" aria-label="Play from the start"><span class="play-icon" aria-hidden="true"></span></button>
+            <div class="arm-scrub">
+              <label for="arm-time" class="sr-only">Robot 4 time in seconds</label>
+              <input type="range" id="arm-time" step="0.001">
+              <div><span>43.33 s</span><span>63.08 s</span></div>
+            </div>
+            <output id="arm-clock" for="arm-time" aria-live="off"></output>
+            <button type="button" id="arm-speed" aria-label="Change playback speed">2×</button>
+          </div>
+        </div>
+        <p class="arm-note" id="arm-note">I reconstructed this lift from Robot 4’s joint readings. The hand rose from 275 to 425 mm before the first descent. The arm lifted the cube back up from the center and eventually released it at the side. <a class="text-link" href="#release">Watch the release</a>.</p>
+        <details class="fold technical"><summary>How I reconstructed the motion</summary>
+          <p>I converted 530 sets of seven joint angles to hand positions using forward kinematics. The clock starts when the trial begins. Each pose holds until the next sample, including two gaps of 1.22 and 0.30 seconds. Heights are relative to the robot base.</p>
+          <p>The amber cube marks the modeled grasp. The blue line traces the hand. The collision view shows the link capsules and hand boxes from my final checker on this earlier trajectory. It omits the camera and surroundings, so it cannot establish clearance for this run.</p>
+          <p>For a new grasp I tried the previous solution first, then other joint configurations. I checked the motion against nearby blocks, platforms and a plane 200 mm above the base. <a class="text-link" href="course-labs.html#inverse-kinematics">Compare the IK solvers in Lab 3</a>.</p>
+        </details>
+        <details class="fold technical"><summary>Perception, planning and testing</summary>
+          <p>I calibrated the camera across views, estimated poses from the block tags and checked space for both fingers. For moving targets, I fit a circle to successive detections and used the latest observation to time the intercept.</p>
+          <p>I planned the pickup order, checked the tower before each placement and added recovery steps for interrupted attempts. I ran automated tests in ROS Noetic and Gazebo 11. In a separate static benchmark, the arm stacked four blocks in under 80 seconds in each of five cold starts with the same layout.</p>
+        </details>
+      </section>
+
       <section id="tower" class="chapter" aria-labelledby="tower-heading">
         <div class="chapter-intro">
-          <p class="kicker">Gazebo <span>Red station · Dec 10</span></p>
+          <p class="kicker">Gazebo <span>Development run · Red station · Dec 10</span></p>
           <h2 id="tower-heading">Six layers in Gazebo</h2>
-          <p>Four blocks came from the static platform and two from the turntable. Choose a layer, then open <strong>Block&nbsp;path</strong> to follow it.</p>
+          <p>In this development run, four blocks came from the static platform and two from the turntable. Choose a layer, then open <strong>Block&nbsp;path</strong> to follow it.</p>
         </div>
         <div class="tower-board" id="tower-board" hidden>
           <div class="tower-model">
@@ -149,7 +225,7 @@
         <details class="fold">
           <summary>Why the top two layers contribute over half the points</summary>
           <p>Each millimeter of center height above the goal earns 10 points for a static cube and 20 for a turntable cube. The long static block on layer four also earns 20 per millimeter. The last two cubes alone contribute 10,159 of the 16,000 points after rounding.</p>
-          <p>The controller estimated 16,002 from ideal layer heights. We used measured centers and rounded once after summing all six contributions. <a href="#reproduce">Check the calculation.</a></p>
+          <p>The controller estimated 16,002 from ideal layer heights. I used measured centers and rounded once after summing all six contributions. <a href="#reproduce">Check the calculation.</a></p>
         </details>
       </section>
 
@@ -165,10 +241,10 @@
             <article id="step-goal" class="method-panel" data-step="Find the goal" data-short="Goal">
               <figure><img src="assets/method/goal-saved.webp" width="640" height="480" alt="Wrist-camera view used to align the blue goal platform" loading="lazy"><figcaption>Robot 4 during platform calibration on November 30.</figcaption></figure>
               <div class="view-switch" role="group" aria-label="Compare platform alignment" hidden>
-                <button type="button" data-image="goal-nominal" data-alt="Wrist-camera view looking near the edge of the blue platform at the nominal goal" data-caption="Nominal aim point before the team aligned the wrist with the platform.">Nominal goal</button>
+                <button type="button" data-image="goal-nominal" data-alt="Wrist-camera view looking near the edge of the blue platform at the nominal goal" data-caption="Nominal aim point before I aligned the wrist with the platform.">Nominal goal</button>
                 <button type="button" data-image="goal-saved" data-alt="Wrist-camera view used to align the blue goal platform" data-caption="Robot 4 during platform calibration on November 30." aria-pressed="true">Saved goal</button>
               </div>
-              <div class="step-copy"><h3>Give the arm a landing point</h3><p>During practice, the team jogged the wrist until the guide lined up with the blue platform. Saving that point moved the planned goal 120 mm in base X and 100 mm in Y, a 156 mm shift from the nominal center. Later runs loaded the saved coordinates.</p></div>
+              <div class="step-copy"><h3>Give the arm a landing point</h3><p>During practice, I jogged the wrist until the guide lined up with the blue platform. Saving that point moved the planned goal 120 mm in base X and 100 mm in Y, a 156 mm shift from the nominal center. Later runs loaded the saved coordinates.</p></div>
             </article>
             <article id="step-choose" class="method-panel" data-step="Choose a block" data-short="Choose">
               <figure><img src="assets/method/cube-wide.webp" width="640" height="480" alt="Wide wrist-camera view of a tagged cube on the supply platform" loading="lazy"><figcaption>Robot 4 at 14:17. Tag 22 identifies a face of the selected cube.</figcaption></figure>
@@ -193,28 +269,6 @@
           </div>
         </div>
         <p class="method-course-link">To see how joint angles locate the wrist before a grasp, explore the <a class="text-link" href="course-labs.html#forward-kinematics">forward kinematics lab</a>.</p>
-      </section>
-
-      <section id="team" class="chapter" aria-labelledby="team-heading">
-        <div class="chapter-intro">
-          <p class="kicker">Team 5 <span>Roles and contributions</span></p>
-          <h2 id="team-heading">From a camera pose to a clear path</h2>
-        </div>
-        <div class="team-grid">
-          <article class="team-focus">
-            <h3><a href="https://zilangchen.github.io/">Zilang Chen <span aria-hidden="true">↗</span></a></h3>
-            <p class="focus-label">Inverse kinematics · Collision checking · Simulation</p>
-            <p>Which combination of seven joint angles puts the Panda’s fingers at the grasp pose? Zilang’s IK solver can start from a previous solution and try other starting configurations if needed.</p>
-            <p>A reachable grasp can still put the elbow in the way. His collision checker represents the links as capsules and the palm and fingers as separate boxes. It tests a straight path in joint space against nearby blocks, platforms and a horizontal plane at 200 mm.</p>
-            <p>He set up automated tests and the ROS Noetic and Gazebo 11 environment. In a separate static benchmark, the arm stacked four blocks in under 80 seconds in each of five cold starts with the same layout.</p>
-            <a class="text-link" href="course-labs.html#inverse-kinematics">Compare the two IK methods in Lab 3 <span aria-hidden="true">→</span></a>
-          </article>
-          <div class="team-list">
-            <article><h3>Xi Chen</h3><p>Estimated block poses from wrist-camera tags, calibrated the camera across views and planned grasps with clearance for both fingers.</p></article>
-            <article><h3>Hengrun Zhao</h3><p>Fit circular paths to turntable detections and used the latest observation to time each interception.</p></article>
-            <article><h3>Qiwei He</h3><p>Planned the order of play, checked the tower before placing each block and developed recovery routines for interrupted attempts.</p></article>
-          </div>
-        </div>
       </section>
 
       <section id="hardware" class="chapter hardware" aria-labelledby="hardware-heading">
@@ -327,6 +381,21 @@
         <p class="figure-note">Times start at the beginning of each run. The jaw threshold marks when finger spacing cleared the expected block width plus a margin. The wrist time marks the end of the camera check. Neither trial established a final tower height.</p>
       </section>
 
+      <section id="landings" class="chapter" aria-labelledby="landings-heading">
+        <div class="chapter-intro">
+          <p class="kicker">Field footage <span>Red station</span></p>
+          <h2 id="landings-heading">Where did the cube land?</h2>
+          <p>Watch the cube after the fingers open. In one recording it drops past the edge. In the other, it stays on the platform as the hand pulls away.</p>
+        </div>
+        <div class="outcomes">
+          <figure><video width="640" height="640" controls muted playsinline preload="none" poster="assets/red-table.jpg" aria-label="December 12. The tilted cube drops to the table." src="assets/red-table.mp4"></video>
+            <figcaption><strong>Dec 12 · Rehearsal</strong>The cube lands on the table below the goal.</figcaption></figure>
+          <figure><video width="640" height="640" controls muted playsinline preload="none" poster="assets/red-target.jpg" aria-label="December 13. One cube stays on the red platform." src="assets/red-target.mp4"></video>
+            <figcaption><strong>Dec 13 · Field run</strong>One cube stays on the red platform.</figcaption></figure>
+        </div>
+        <p class="arm-note">These separate recordings show the landing in each attempt. Without matching joint logs, I can’t isolate what changed between them.</p>
+      </section>
+
       <section id="gazebo" class="chapter" aria-labelledby="gazebo-heading">
         <div class="chapter-intro">
           <p class="kicker">Gazebo <span>Blue station · Nov 29</span></p>
@@ -428,7 +497,7 @@
       </section>
 
       <section id="journal" class="chapter" aria-labelledby="journal-heading">
-        <div class="chapter-intro"><p class="kicker">Field notes <span>Nov 23 – Dec 10</span></p><h2 id="journal-heading">Build journal</h2><p>On Robot 4 we watched the gripper lower a cube to the center of the platform, then lift it straight back up.</p></div>
+        <div class="chapter-intro"><p class="kicker">Field notes <span>Nov 23 – Dec 13</span></p><h2 id="journal-heading">Build journal</h2><p>On Robot 4 I watched the gripper lower a cube to the center of the platform, then lift it straight back up.</p></div>
         <article class="journal-story">
           <div><h3>Why did the first cube leave the center?</h3>
             <p>The side camera shows the first cube return with the hand after two descents at the saved center. Across both cubes, none of the six descents produced the contact signal the program checked. The arm carried each cube to an alternate spot where its flat-placement routine allowed release.</p>
@@ -444,6 +513,7 @@
         <details class="fold"><summary>November 30 · An open request while the close was still active</summary><p>The first loaded close kept trying to reach nearly zero width around the cube for about 110 seconds. The first open request was canceled. After a retry, finger spacing increased at 138.01 s and the controller recorded release at 138.21 s. A later change stopped the outstanding goal before opening. The newer trials used a different robot, so they cannot isolate the effect of this change.</p></details>
         <details class="fold"><summary>December 9 · Checking the goal after the fingers open</summary><p>On Robot 1, two attempts cleared the jaw threshold within a second of the open command. In only one did the wrist camera locate the cube again. <a href="#field">Compare both trials.</a></p></details>
         <details class="fold"><summary>December 10 · Measuring the stack from simulated poses</summary><p>The fourth layer was a long block from the static platform. The two turntable cubes above it more than doubled the score in the last two minutes. <a href="#tower">Inspect the red-side tower.</a></p></details>
+        <details class="fold"><summary>December 12–13 · Looking past the release</summary><p>Once the gripper opens, the finger spacing tells me very little about where the cube lands. <a href="#landings">Compare the two red-side recordings.</a></p></details>
       </section>
 
       <section id="reproduce" class="chapter" aria-labelledby="reproduce-heading">
@@ -466,7 +536,7 @@ python3 stratapose-replay/replay.py --time 300</code></pre>
           </article>
         </div>
       </section>
-      <footer class="project-footer"><div><strong>StrataPose</strong><span>Zilang Chen, Hengrun Zhao, Xi Chen and Qiwei He</span><span>Penn Engineering · MEAM 5200 · Team 5</span></div><a class="text-link" href="project-card.html">Project card</a><a class="text-link" href="https://zilangchen.github.io/">Zilang Chen ↗</a><a class="text-link" href="#overview">Back to top ↑</a></footer>
+      <footer class="project-footer"><div><strong>StrataPose</strong><span>Zilang Chen</span><span>Penn Engineering · MEAM 5200</span></div><a class="text-link" href="project-card.html">Project card</a><a class="text-link" href="https://zilangchen.github.io/">Zilang Chen ↗</a><a class="text-link" href="#overview">Back to top ↑</a></footer>
       </div>
     </div>
   </main>
